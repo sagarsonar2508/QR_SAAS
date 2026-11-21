@@ -105,7 +105,7 @@ if [ -n "$PUBLIC_REFS" ]; then
   echo ""
   echo "       Add the production values to .env.production.local, then port the"
   echo "       resolve_public_env() check from"
-  echo "       ../cheekydeck/deploymentScript/deploy-local.sh into this script"
+  echo "       ../../party-games/cheekydeck/deploymentScript/deploy-local.sh into this script"
   echo "       before deploying again. Nothing was built or uploaded."
   exit 1
 fi

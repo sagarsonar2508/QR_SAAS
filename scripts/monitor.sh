@@ -40,7 +40,7 @@ ENV_FILE="${MONITOR_ENV_FILE:-/var/www/html/QR_SAAS/.env}"
 TARGETS=(
   "qrveda|/var/log/pm2/qrveda-err-2.log|/var/log/qrveda-backup.log|https://qrveda.com/zzzzzzz|404"
   "dare_web|/root/.pm2/logs/dare-fun-web-error.log|/var/log/dare_web-backup.log|https://daredate.in|200"
-  "cheekydeck|/root/.pm2/logs/cheekydeck-error.log|/var/log/cheekydeck-backup.log|https://cheekydeck.com|200"
+  "pinkdare|/root/.pm2/logs/pinkdare-error.log|/var/log/pinkdare-backup.log|https://pinkdare.com|200"
 )
 
 # A backup older than this is treated as a failure. 36h rather than 24h so a
