@@ -6,10 +6,12 @@ import {
   PAID_TIERS,
   billingConfigured,
   billingCurrency,
+  priceFor,
   providerForCurrency,
   type Period,
   type Tier,
 } from "@/lib/billing";
+import { startFor } from "@/lib/billing/change";
 
 export async function POST(req: Request) {
   const user = await getSessionUser();
@@ -44,12 +46,18 @@ export async function POST(req: Request) {
     );
   }
 
+  const start = await startFor(user.id, tier, period);
+  if ("error" in start) return NextResponse.json(start, { status: 409 });
+
+  const amount = priceFor(tier, currency, period);
   const origin = process.env.APP_URL ?? new URL(req.url).origin;
 
   const { session, providerSubscriptionId } = await provider.createCheckout({
     tier,
     period,
     currency,
+    amount,
+    startsAt: start.startsAt,
     user: { id: user.id, email: user.email, name: user.name },
     returnUrl: `${origin}/billing?checkout=complete`,
   });
@@ -65,6 +73,8 @@ export async function POST(req: Request) {
         tier,
         period,
         currency,
+        amount,
+        startsAt: start.startsAt,
         providerSubscriptionId,
         status: "created",
       })

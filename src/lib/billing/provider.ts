@@ -13,6 +13,10 @@ export type CheckoutRequest = {
   tier: Exclude<Tier, "free">;
   period: Period;
   currency: Currency;
+  /** Minor units, decided once by the caller. */
+  amount: number;
+  /** First charge on this date instead of today. */
+  startsAt?: Date;
   user: { id: string; email: string; name: string };
   /** Where the provider should send the user once checkout completes. */
   returnUrl: string;
@@ -87,6 +91,9 @@ export interface BillingProvider {
   /** Stops future charges. The customer normally keeps the time they paid for;
    *  `now` ends the subscription at once, for an account being deleted. */
   cancelSubscription(providerSubscriptionId: string, opts?: { now?: boolean }): Promise<void>;
+
+  /** When the time paid for so far runs out. */
+  paidUntil(providerSubscriptionId: string): Promise<Date | null>;
 }
 
 /* Removed with Paddle (10 Sep 2026): `hasPortal` and `portalUrl()`.

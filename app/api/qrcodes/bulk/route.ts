@@ -2,12 +2,11 @@ import { NextResponse } from "next/server";
 import { db, qrCodes } from "@/db";
 import { getSessionUser } from "@/lib/auth";
 import { checkQrQuota } from "@/lib/billing";
+import { MAX_BULK } from "@/lib/bulk";
 import { cleanLabel, freshCode } from "@/lib/codes";
 import { mailConfigured } from "@/lib/mailer";
 import { toUrl } from "@/lib/qr-types";
 import { POLICIES, enforce } from "@/lib/rate-limit";
-
-const MAX_ROWS = 500;
 
 /** Creates many link codes at once. Either every row is saved or none is. */
 export async function POST(req: Request) {
@@ -27,8 +26,8 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const input: unknown[] = Array.isArray(body?.rows) ? body.rows : [];
   if (!input.length) return NextResponse.json({ error: "Add at least one row." }, { status: 400 });
-  if (input.length > MAX_ROWS) {
-    return NextResponse.json({ error: `Add up to ${MAX_ROWS} rows at a time.` }, { status: 400 });
+  if (input.length > MAX_BULK) {
+    return NextResponse.json({ error: `Add up to ${MAX_BULK.toLocaleString("en-US")} rows at a time.` }, { status: 400 });
   }
 
   const rows: (typeof qrCodes.$inferInsert)[] = [];
@@ -51,6 +50,12 @@ export async function POST(req: Request) {
   }
 
   const quota = await checkQrQuota(user.id, user.plan, rows.length);
+  if (!quota.bulk) {
+    return NextResponse.json(
+      { error: "Making codes from a list comes with the Business and Agency plans.", upgrade: true },
+      { status: 402 }
+    );
+  }
   if (!quota.ok) {
     return NextResponse.json(
       {

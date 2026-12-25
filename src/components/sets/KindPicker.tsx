@@ -9,7 +9,7 @@ export default function KindPicker() {
   const { other, ...known } = SET_KINDS;
   const cards = [
     ...Object.entries(known).map(([key, k]) => ({ href: `/sets/new?kind=${key}`, label: k.label, line: k.line, look: kindLook(key) })),
-    { href: "/qrcodes/bulk", label: "Products, machines or signs", line: "A different link for each one", look: { icon: Package, tone: "butter" as const } },
+    { href: "/qrcodes/bulk", label: "Products, machines or signs", line: "A list in Excel, a code for each row. On Business and Agency", look: { icon: Package, tone: "butter" as const } },
     { href: "/sets/new?kind=other", label: other.label, line: other.line, look: kindLook("other") },
   ];
   return (

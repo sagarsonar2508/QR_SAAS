@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { TOOLS, toolBySlug } from "@/lib/marketing/tools-content";
+import { TIERS } from "@/lib/billing/tiers";
 import { MAKERS } from "@/lib/maker";
 import { siteUrl } from "@/lib/site";
 import QrMaker from "@/components/site/QrMaker";
@@ -81,7 +82,7 @@ export default async function ToolPage({ params }: Props) {
             <h2 className="sign-type text-2xl">Might it change after you print?</h2>
             <p className="mt-2 max-w-2xl leading-7">
               Fill in the maker above and press “Make it editable, free”. You can change where the printed code goes and
-              see how many people scanned it. Three editable codes are free, with no time limit.
+              see how many people scanned it. {TIERS.free.qrLimit} editable codes are free, with no time limit.
             </p>
           </section>
         )}

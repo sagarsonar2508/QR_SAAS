@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { applySubscriptionState, defaultProvider, getProvider, isProviderId } from "@/lib/billing";
+import { stopReplaced } from "@/lib/billing/change";
 
 // Called by the client right after a modal checkout succeeds, purely so the UI
 // can activate immediately. The webhook remains the source of truth — this only
@@ -33,6 +34,9 @@ export async function POST(req: Request) {
   if (result.userId !== user.id) {
     return NextResponse.json({ error: "Subscription not found" }, { status: 404 });
   }
+
+  // They changed plan: stop the one this replaces.
+  if (state.status === "active") await stopReplaced(result.userId);
 
   return NextResponse.json({ ok: true, plan: result.plan });
 }

@@ -1,3 +1,5 @@
+import { TIERS } from "@/lib/billing/tiers";
+import { MAX_BULK } from "@/lib/bulk";
 import type { Block, Faq } from "./blocks";
 
 export type DocPage = {
@@ -34,7 +36,7 @@ export const DOCS: DocPage[] = [
       { t: "h2", text: "1. Create your account" },
       {
         t: "p",
-        text: "Sign up with your email and a password. No card needed. The **Free plan** gives you 3 editable codes, which is enough to try it out before you print anything.",
+        text: `Sign up with your email and a password. No card needed. The **Free plan** gives you ${TIERS.free.qrLimit} editable codes, which is enough to try it out before you print anything.`,
       },
       { t: "h2", text: "2. Create your first QR code" },
       {
@@ -220,18 +222,20 @@ export const DOCS: DocPage[] = [
   // ────────────────────────────────────────────────────────────────
   {
     slug: "many-codes",
-    title: "Many codes: spreadsheets, groups and printing",
+    title: "Many codes: Excel lists, groups and printing",
     description:
-      "Make hundreds of QR codes from a spreadsheet, put them in groups, print them as stickers or signs, and download codes and scans.",
+      "Make hundreds of QR codes from an Excel or CSV list, put them in groups, print them as stickers or signs, and download codes and scans.",
     group: "Creating QR codes",
     blocks: [
-      { t: "h2", text: "Make codes from a spreadsheet" },
+      { t: "h2", text: "Make codes from an Excel or CSV list" },
+      { t: "p", text: "This comes with the Business and Agency plans." },
       {
         t: "ol",
         items: [
-          "Put names in one column and links in the next. A third column can hold a group name.",
-          "Copy the cells, open **My codes**, then **Make many at once**, and paste. You can also open a CSV file.",
-          "Check the preview and press the button. Up to 500 codes at a time, within your plan's limit.",
+          "Open **My codes**, then **Create from Excel**, and download our Excel or CSV file.",
+          "Write one code per row: a name, a link and, if you like, a group. You can leave our example rows in. They are skipped.",
+          "Save the file and add it on the same page. You can also copy and paste the rows.",
+          `Check the preview and press the button. Up to ${MAX_BULK.toLocaleString("en-US")} codes at a time, within your plan's limit.`,
         ],
       },
       { t: "p", text: "Rows without a working link are listed and left out. Every code made this way is a website code, so you can change its link later." },
@@ -527,7 +531,7 @@ export const DOCS: DocPage[] = [
     slug: "plans-and-billing",
     title: "Plans & billing",
     description:
-      "How QRVeda plans, QR quotas, upgrades, renewals and cancellation work — including what happens to your QR codes if you downgrade.",
+      "How QRVeda plans, limits, upgrades, yearly billing, renewals and cancelling work, and what happens to your QR codes if you pick a smaller plan.",
     group: "Account & billing",
     blocks: [
       {
@@ -544,7 +548,18 @@ export const DOCS: DocPage[] = [
         t: "p",
         text: "Go to **Plan**, pick a plan and pay. Payment is handled by PayPal in US dollars. In India it is handled by Razorpay in rupees, by UPI Autopay, card or netbanking. Monthly and annual billing are available — paying yearly costs less than twelve monthly payments. Your new quota applies immediately.",
       },
-      { t: "h2", text: "Cancelling & downgrading" },
+      { t: "h2", text: "Changing your plan" },
+      { t: "p", text: "Open **Plan** and choose the new one. You see what you pay and when before you confirm." },
+      {
+        t: "ul",
+        items: [
+          "**A bigger plan** starts and is paid for straight away. The old plan stops at the same moment and isn't charged again. Days left on it aren't refunded.",
+          "**A smaller plan, or a switch between monthly and yearly,** starts when the time you already paid for ends. Your first payment for it is on that day.",
+          "If you have more codes than the smaller plan holds, they all keep working. You just can't add new ones.",
+        ],
+      },
+      { t: "p", text: "Subscribed during an offer? You keep that price for as long as you stay on the plan. If you cancel or change plan, you pay the price shown at that time." },
+      { t: "h2", text: "Cancelling" },
       {
         t: "ul",
         items: [

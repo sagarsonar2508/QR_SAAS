@@ -214,7 +214,7 @@ Everything in this phase exists to serve the customers from Phase 0. If a featur
   never enabled, and **deleted on 10 Sep 2026** — nothing was using it and it was
   reporting "not configured" in the admin panel. Revisit with a merchant-of-record
   provider if EU/UK revenue becomes material.
-- 🔲 Mid-cycle upgrades/downgrades with proration — today you cancel and resubscribe.
+- ✅ Plan changes (Dec 2026): upgrades are paid and start at once, downgrades and monthly/yearly switches start when the paid time ends. No proration. See docs/BILLING.md.
 
 **Razorpay account is shared** with daredate.in and cheekydeck.com
 (`rzp_live_SunBY…`). Two consequences: `RAZORPAY_APP_TAG` is load-bearing, not a
@@ -352,12 +352,19 @@ Prioritize strictly by what paying customers ask for. Expected order:
 
 ## 6. Pricing
 
+Live prices are in `src/lib/billing/tiers.ts`. Set on 25 Dec 2026:
+
+| Plan | Normal price | New Year offer, until 31 Jan 2027 | Includes |
+|---|---|---|---|
+| Free | ₹0 | | 2 editable codes, our name on pages |
+| Starter | ₹149/mo or ₹999/yr | ₹99/mo or ₹699/yr | 10 codes |
+| Business | ₹399/mo or ₹2,999/yr | ₹249/mo or ₹1,999/yr | 50 codes, Excel and CSV lists |
+| Agency | ₹1,499/mo or ₹11,999/yr | ₹999/mo or ₹7,999/yr | 1,000 codes, Excel and CSV lists |
+
+Idea for later, not built:
+
 | Plan | Price | For | Includes |
 |---|---|---|---|
-| Free | ₹0 | Lead gen only | 3 dynamic QRs, basic analytics, our branding on pages |
-| Starter | ₹299/mo or ₹2,499/yr | Freelancers, single shop | 25 QRs, full analytics, all QR types |
-| Business | ₹699/mo or ₹5,999/yr | Restaurants, retailers | 100 QRs, Restaurant Suite, hosted pages, rules (Phase 2), 3 team members |
-| Agency | ₹2,999/mo or ₹24,999/yr | Agencies, print shops | White-label, custom domain, client sub-accounts, bulk, priority support |
 | Enterprise | Custom (₹10k+/mo) | Chains, brands | SSO, API, SLA, audit logs |
 
 **Pricing rules:**

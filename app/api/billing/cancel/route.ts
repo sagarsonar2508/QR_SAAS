@@ -1,43 +1,23 @@
 import { NextResponse } from "next/server";
-import { and, desc, eq, inArray } from "drizzle-orm";
-import { db, subscriptions } from "@/db";
 import { getSessionUser } from "@/lib/auth";
-import { getProvider, isProviderId } from "@/lib/billing";
+import { cancelAll } from "@/lib/billing/change";
 
-// Cancels at cycle end — the user keeps the plan until the period they paid
-// for runs out (the webhook downgrades them when the provider confirms).
+/** Stops future payments. The user keeps the plan until the time they paid for
+ *  runs out. */
 export async function POST() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const [sub] = await db
-    .select()
-    .from(subscriptions)
-    .where(
-      and(
-        eq(subscriptions.userId, user.id),
-        inArray(subscriptions.status, ["active", "trialing", "past_due", "created"])
-      )
-    )
-    .orderBy(desc(subscriptions.createdAt))
-    .limit(1);
-  if (!sub) {
-    return NextResponse.json({ error: "No active subscription" }, { status: 404 });
+  try {
+    if (!(await cancelAll(user.id))) {
+      return NextResponse.json({ error: "You have no plan to cancel." }, { status: 404 });
+    }
+  } catch (e) {
+    console.error("[billing] cancel failed", user.id, (e as Error).message);
+    return NextResponse.json(
+      { error: "We couldn't cancel it just now. Try again in a minute, or write to us and we'll do it." },
+      { status: 502 }
+    );
   }
-
-  if (!isProviderId(sub.provider)) {
-    return NextResponse.json({ error: "Unknown payment provider" }, { status: 500 });
-  }
-  const provider = getProvider(sub.provider);
-  if (!provider.isConfigured()) {
-    return NextResponse.json({ error: "Billing not configured" }, { status: 400 });
-  }
-
-  await provider.cancelSubscription(sub.providerSubscriptionId);
-  await db
-    .update(subscriptions)
-    .set({ status: "cancelling", updatedAt: new Date() })
-    .where(eq(subscriptions.id, sub.id));
-
   return NextResponse.json({ ok: true });
 }

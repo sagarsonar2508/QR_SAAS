@@ -4,7 +4,9 @@
  *  Google Sheets. Handles quoted cells, including line breaks inside them. */
 export function parseTable(text: string): string[][] {
   const src = text.replace(/^\uFEFF/, "");
-  const sep = src.split("\n", 1)[0].includes("\t") ? "\t" : ",";
+  const first = src.split("\n", 1)[0];
+  // Excel saves CSV with semicolons in countries that write 1,5 for 1.5.
+  const sep = first.includes("\t") ? "\t" : first.includes(";") && !first.includes(",") ? ";" : ",";
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";

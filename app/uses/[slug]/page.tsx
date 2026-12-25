@@ -10,7 +10,6 @@ const START: Record<string, string> = {
   "restaurant-menus": "/sets/new?kind=restaurant",
   "holiday-rentals": "/sets/new?kind=hotel",
   "shops-without-a-website": "/qrcodes/new?type=page",
-  "signs-and-trails": "/qrcodes/bulk",
 };
 
 type Props = { params: Promise<{ slug: string }> };

@@ -1,4 +1,7 @@
+import { TIERS } from "@/lib/billing/tiers";
 import type { Block, Faq } from "./blocks";
+
+const { free, starter, business, agency } = TIERS;
 
 export type UsePage = {
   slug: string;
@@ -60,7 +63,7 @@ export const USES: UsePage[] = [
         t: "tip",
         text: "Keep a few printed menus. Some guests have no battery, and some simply prefer paper.",
       },
-      { t: "p", text: "The free plan covers 3 codes, which is enough to try it on two tables. Business covers 100. More ideas are in our [restaurant guide](/blog/qr-codes-for-restaurants)." },
+      { t: "p", text: `The free plan covers ${free.qrLimit} codes, which is enough to try it on two tables. Starter covers ${starter.qrLimit} and Business ${business.qrLimit}. More ideas are in our [restaurant guide](/blog/qr-codes-for-restaurants).` },
     ],
     faqs: [
       { q: "What if I stop paying?", a: "Your table codes keep opening your menu, and you can still upload a new one. You can't add more codes than the free plan allows." },
@@ -111,7 +114,7 @@ export const USES: UsePage[] = [
     faqs: [
       { q: "Where should the sign go?", a: "By the kettle or on the fridge. Guests look there first. Put the WiFi code by the sofa." },
       { q: "Do I need a website?", a: "No. A shared Google Doc or a PDF is enough." },
-      { q: "Is the free plan enough?", a: "For up to three properties with one guide each, yes." },
+      { q: "Is the free plan enough?", a: `For up to ${free.qrLimit} properties with one guide each, yes. Starter covers ${starter.qrLimit}.` },
     ],
     updated: UPDATED,
   },
@@ -157,7 +160,7 @@ export const USES: UsePage[] = [
     faqs: [
       { q: "What happens to my boxes if I cancel?", a: "The code keeps working and you can still change its link." },
       { q: "Can one code open different pages in different months?", a: "Yes. Change the link whenever you like, or set day and time rules." },
-      { q: "Which plan do I need?", a: "Up to three products fit on the free plan. Starter covers 25." },
+      { q: "Which plan do I need?", a: `Up to ${free.qrLimit} products fit on the free plan. Starter covers ${starter.qrLimit} and Business ${business.qrLimit}.` },
     ],
     updated: UPDATED,
   },
@@ -202,7 +205,7 @@ export const USES: UsePage[] = [
     faqs: [
       { q: "Does this replace maintenance software?", a: "No. It opens documents and forms. It doesn't schedule work or keep service records." },
       { q: "Do people need to log in?", a: "No. The document opens in the phone's browser." },
-      { q: "Can I make many codes at once?", a: "Yes. Paste a list of names and links from a spreadsheet, up to 500 at a time." },
+      { q: "Can I make many codes at once?", a: "Yes, on Business and Agency. Fill in our Excel or CSV file with names and links, and you get a code for every row." },
     ],
     updated: UPDATED,
   },
@@ -245,7 +248,7 @@ export const USES: UsePage[] = [
     faqs: [
       { q: "Can I charge my clients for this?", a: "Yes. You set your own price and we never contact them." },
       { q: "What if I close my account?", a: "Tell your clients first. The codes keep working while your account exists, even on the free plan." },
-      { q: "How many codes can I have?", a: "3 on Free, 25 on Starter, 100 on Business and 1,000 on Agency." },
+      { q: "How many codes can I have?", a: `${free.qrLimit} on Free, ${starter.qrLimit} on Starter, ${business.qrLimit} on Business and ${agency.qrLimit.toLocaleString("en-US")} on Agency.` },
     ],
     updated: UPDATED,
   },
@@ -299,7 +302,7 @@ export const USES: UsePage[] = [
     line: "Update what a sign says without replacing the sign.",
     title: "QR codes for museum labels, trails and public signs",
     description:
-      "Make one editable QR code per sign from a spreadsheet. Fix facts, add audio or change opening times later. See which signs people really scan.",
+      "Make one editable QR code per sign, or all of them from an Excel list. Fix facts, add audio or change opening times later. See which signs people really scan.",
     h1: "Update the story without replacing the sign",
     intro: "A good sign lasts ten years. The page behind it can improve every season, and the scan counts show you which stops people care about.",
     sticker: "Scan to hear the story",
@@ -313,8 +316,8 @@ export const USES: UsePage[] = [
       {
         t: "ol",
         items: [
-          "List the stops in a spreadsheet: a name in one column and a link in the next.",
-          "Paste both columns into “Make many at once” and give the group a name.",
+          "Open **Create from Excel** and download our file. It comes with Business and Agency.",
+          "Fill in one row per stop, with a name and a link, and add the file.",
           "Print the group, or download every code as an SVG for the sign maker.",
         ],
       },
@@ -332,7 +335,7 @@ export const USES: UsePage[] = [
     faqs: [
       { q: "Can visitors choose a language?", a: "Point the code at a page of yours that offers the languages, or make a business page with a button for two of them." },
       { q: "Can I see which signs are used?", a: "Yes. Each code has its own count, and you can download all scans as a spreadsheet." },
-      { q: "How many codes can I make at once?", a: "Up to 500 at a time, within your plan's limit." },
+      { q: "How many codes can I make at once?", a: `${business.qrLimit} on Business and ${agency.qrLimit.toLocaleString("en-US")} on Agency, from one Excel or CSV file. On the other plans you make them one by one.` },
     ],
     updated: UPDATED,
   },

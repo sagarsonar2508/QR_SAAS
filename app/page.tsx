@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSessionUser } from "@/lib/auth";
-import { TIERS, billingCurrency } from "@/lib/billing";
+import { TIERS, billingCurrency, offerOn, priceFor, type Tier } from "@/lib/billing";
 import { MORE_USES, USES } from "@/lib/marketing/uses-content";
 import { siteUrl } from "@/lib/site";
 import PriceTable from "@/components/site/PriceTable";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 const FAQS = [
   {
     q: "Is it really free?",
-    a: "Yes. The maker above needs no account and has no watermark. A free account adds 3 editable codes with no time limit.",
+    a: `Yes. The maker above needs no account and has no watermark. A free account adds ${TIERS.free.qrLimit} editable codes with no time limit.`,
   },
   {
     q: "What is an editable code?",
@@ -66,10 +66,10 @@ export default async function HomePage() {
             operatingSystem: "Any",
             description:
               "QR code maker. Free fixed codes without an account, and editable codes whose link can be changed after printing.",
-            offers: Object.values(TIERS).map((t) => ({
+            offers: (Object.keys(TIERS) as Tier[]).map((t) => ({
               "@type": "Offer",
-              name: t.name,
-              price: (t.prices[currency].monthly / 100).toFixed(2),
+              name: TIERS[t].name,
+              price: (priceFor(t, currency, "monthly") / 100).toFixed(2),
               priceCurrency: currency,
             })),
           },
@@ -188,8 +188,8 @@ export default async function HomePage() {
 
       <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20">
         <h2 className="sign-type mb-2 text-3xl sm:text-4xl">Prices</h2>
-        <p className="mb-7 max-w-xl text-lg text-gray-600">Three editable codes are free. Pay only when you need more.</p>
-        <PriceTable currency={currency} signedIn={signedIn} />
+        <p className="mb-7 max-w-xl text-lg text-gray-600">{TIERS.free.qrLimit} editable codes are free. Pay only when you need more.</p>
+        <PriceTable currency={currency} signedIn={signedIn} offer={offerOn()} />
       </section>
 
       <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-16">

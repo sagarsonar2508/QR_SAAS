@@ -2,10 +2,13 @@ import { DOCS } from "@/lib/marketing/docs-content";
 import { POSTS } from "@/lib/marketing/blog-content";
 import { TOOLS } from "@/lib/marketing/tools-content";
 import { USES } from "@/lib/marketing/uses-content";
-import { PAID_TIERS, TIERS, formatMoney } from "@/lib/billing/tiers";
+import { OFFER, PAID_TIERS, TIERS, formatMoney, offerOn, priceFor, type Currency, type Period } from "@/lib/billing/tiers";
+import { MAX_BULK } from "@/lib/bulk";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
+// The prices change by themselves when an offer ends.
+export const revalidate = 3600;
 
 /** Plain summary for AI assistants (llmstxt.org). Built from the same data as
  *  the pages, so prices and links can't drift. */
@@ -26,17 +29,23 @@ export function GET() {
 - If a customer cancels, existing codes keep working and can still be edited. New codes above the free limit can't be added.
 - Business sets: one code per table, room or counter for restaurants, hotels, salons, shops, events, gyms and property, all opening one document that can be swapped at once.
 - Business page: a hosted page with a business name and buttons (menu, WhatsApp, phone, directions, booking, reviews), for businesses without a website.
-- Many codes: paste a spreadsheet to make up to 500 at once, group them with labels, print signs and stickers, download codes as SVG and scans as CSV.
+- Many codes: on Business and Agency, an Excel or CSV list makes up to ${MAX_BULK.toLocaleString("en-US")} at once. On every plan, group them with labels, print signs and stickers, download codes as SVG and scans as CSV.
 - App download codes open the App Store on iPhones and Google Play on Android.
 - UPI, WiFi and contact card codes are fixed. They can't be edited after printing and scans aren't counted.
+- Changing plan: upgrades start at once. Downgrades and switches between monthly and yearly start when the paid time ends.
 - Not available: custom domains, white-label, an API, or logins for clients.
 - Available worldwide. Payment is by PayPal in US dollars. Customers in India pay in rupees through Razorpay.
 
 ## Prices
 
-${PAID_TIERS.map((t) => {
+${offerOn() ? `${OFFER.name} until ${OFFER.lastDay} 2027. The normal price is in brackets. People who join during the offer keep the price while they stay on the plan.\n\n` : ""}${PAID_TIERS.map((t) => {
   const { name, qrLimit, prices } = TIERS[t];
-  return `- ${name}: ${qrLimit.toLocaleString("en-US")} editable codes. ${formatMoney(prices.USD.monthly, "USD")} a month or ${formatMoney(prices.USD.yearly, "USD")} a year. In India ${formatMoney(prices.INR.monthly, "INR")} a month or ${formatMoney(prices.INR.yearly, "INR")} a year.`;
+  const price = (currency: Currency, period: Period) => {
+    const now = priceFor(t, currency, period);
+    const normal = prices[currency][period];
+    return `${formatMoney(now, currency)}${now < normal ? ` (${formatMoney(normal, currency)})` : ""}`;
+  };
+  return `- ${name}: ${qrLimit.toLocaleString("en-US")} editable codes. ${price("USD", "monthly")} a month or ${price("USD", "yearly")} a year. In India ${price("INR", "monthly")} a month or ${price("INR", "yearly")} a year.`;
 }).join("\n")}
 
 ## Free makers

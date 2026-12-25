@@ -39,7 +39,7 @@ Two providers behind one interface, split by the customer's currency: **Razorpay
 
 Neither is a merchant of record, so VAT/sales tax on USD sales is our liability. See `docs/BILLING.md`.
 
-- Plans: Free (3 QRs) / Starter (25) / Business (100) / Agency (1,000), monthly or annual, priced per market in each currency.
+- Plans: Free (2 QRs) / Starter (10) / Business (50) / Agency (1,000), monthly or annual, priced per market in each currency.
 - Currency is resolved server-side from the CDN geo header, overridable by the visitor, and always clamped to what a configured provider can actually settle.
 - Provider plans/prices are created lazily on first checkout — no dashboard setup.
 - Webhooks are the source of truth for renewals, failures and cancellations, one route per provider, deduplicated by event id.

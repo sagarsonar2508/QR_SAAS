@@ -17,6 +17,9 @@ import { toInr } from "./fx";
  *  gating never disagree. */
 const LIVE_STATUSES = ["active", "cancelling", "trialing", "past_due"];
 
+/** Leaves out a plan bought ahead: the one it follows is still being counted. */
+const started = sql`(${subscriptions.startsAt} is null or ${subscriptions.startsAt} <= now())`;
+
 export function startOfToday() {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
@@ -47,12 +50,14 @@ const n = (v: unknown) => Number(v ?? 0);
 
 /** A subscription's contribution to monthly recurring revenue, in INR.
  *  Annual plans are divided by 12 so MRR means the same thing across periods. */
-function monthlyInr(tier: string, period: string, currency: string): number {
+function monthlyInr(tier: string, period: string, currency: string, amount: number | null): number {
   const t = (tier in TIERS ? tier : "free") as Tier;
   const c = currency.toUpperCase() as Currency;
   const prices = TIERS[t].prices[c] ?? TIERS[t].prices.INR;
   const p = (period === "yearly" ? "yearly" : "monthly") as Period;
-  const minor = prices[p];
+  // What this subscription really charges. Rows from before it was recorded
+  // fall back to the price list.
+  const minor = amount ?? prices[p];
   return period === "yearly" ? toInr(minor, c) / 12 : toInr(minor, c);
 }
 
@@ -103,16 +108,17 @@ export async function overviewStats() {
         tier: subscriptions.tier,
         period: subscriptions.period,
         currency: subscriptions.currency,
+        amount: subscriptions.amount,
         provider: subscriptions.provider,
         status: subscriptions.status,
         count: count(),
       })
       .from(subscriptions)
-      .where(inArray(subscriptions.status, LIVE_STATUSES))
+      .where(and(inArray(subscriptions.status, LIVE_STATUSES), started))
       .groupBy(
         subscriptions.tier,
         subscriptions.period,
-        subscriptions.currency,
+        subscriptions.currency, subscriptions.amount,
         subscriptions.provider,
         subscriptions.status
       ),
@@ -154,7 +160,7 @@ export async function overviewStats() {
   ]);
 
   const mrrInr = liveSubs.reduce(
-    (sum, r) => sum + monthlyInr(r.tier, r.period, r.currency) * n(r.count),
+    (sum, r) => sum + monthlyInr(r.tier, r.period, r.currency, r.amount) * n(r.count),
     0
   );
   const liveCount = liveSubs.reduce((s, r) => s + n(r.count), 0);
@@ -295,15 +301,16 @@ export async function revenueStats() {
         tier: subscriptions.tier,
         period: subscriptions.period,
         currency: subscriptions.currency,
+        amount: subscriptions.amount,
         provider: subscriptions.provider,
         count: count(),
       })
       .from(subscriptions)
-      .where(inArray(subscriptions.status, LIVE_STATUSES))
+      .where(and(inArray(subscriptions.status, LIVE_STATUSES), started))
       .groupBy(
         subscriptions.tier,
         subscriptions.period,
-        subscriptions.currency,
+        subscriptions.currency, subscriptions.amount,
         subscriptions.provider
       ),
 
@@ -343,7 +350,7 @@ export async function revenueStats() {
   const withMrr = subs.map((r) => ({
     ...r,
     count: n(r.count),
-    mrrInr: monthlyInr(r.tier, r.period, r.currency) * n(r.count),
+    mrrInr: monthlyInr(r.tier, r.period, r.currency, r.amount) * n(r.count),
   }));
 
   const sumBy = <K extends keyof (typeof withMrr)[number]>(key: K) => {

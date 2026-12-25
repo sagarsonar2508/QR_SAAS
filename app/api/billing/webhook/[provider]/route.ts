@@ -5,6 +5,7 @@ import {
   getProvider,
   isProviderId,
 } from "@/lib/billing";
+import { stopReplaced } from "@/lib/billing/change";
 
 /**
  * Provider webhooks — the source of truth for renewals, failures, upgrades and
@@ -63,6 +64,9 @@ export async function POST(
     });
     return NextResponse.json({ ok: true, unattributed: true });
   }
+
+  // They changed plan: stop the one this replaces.
+  if (delivery.state.status === "active") await stopReplaced(result.userId);
 
   return NextResponse.json({ ok: true, plan: result.plan });
 }

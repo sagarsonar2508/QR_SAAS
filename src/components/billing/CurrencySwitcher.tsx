@@ -17,7 +17,7 @@ export default function CurrencySwitcher({
   if (options.length < 2) return null;
 
   return (
-    <label className="inline-flex items-center gap-1.5 text-xs text-gray-500">
+    <label className="inline-flex items-center gap-1.5 text-gray-600">
       <Globe className="w-3.5 h-3.5" />
       <span className="sr-only">Currency</span>
       <select
@@ -26,7 +26,7 @@ export default function CurrencySwitcher({
           document.cookie = `currency=${e.target.value}; path=/; max-age=${YEAR_SECONDS}; samesite=lax`;
           router.refresh();
         }}
-        className="border border-gray-300 rounded-md px-1.5 py-1 text-xs text-gray-700 bg-white"
+        className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 font-bold text-gray-700"
       >
         {options.map((c) => (
           <option key={c} value={c}>

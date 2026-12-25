@@ -20,6 +20,9 @@ const ENTITLING = new Set(["active", "cancelling", "trialing", "past_due"]);
  *  entitles up to currentPeriodEnd and not past it. */
 const ENTITLING_UNTIL_PERIOD_END = new Set(["cancelling"]);
 
+/** Over for good. A late event must not bring one of these back to life. */
+const FINISHED = new Set(["cancelled", "expired", "completed"]);
+
 /** Record a delivery and report whether it's new. Providers retry on any
  *  non-2xx (and sometimes on 2xx), so every handler must be replay-safe. */
 export async function claimWebhookEvent(
@@ -50,6 +53,7 @@ export async function recomputeUserPlan(userId: string): Promise<Tier> {
       tier: subscriptions.tier,
       status: subscriptions.status,
       currentPeriodEnd: subscriptions.currentPeriodEnd,
+      startsAt: subscriptions.startsAt,
     })
     .from(subscriptions)
     .where(eq(subscriptions.userId, userId));
@@ -58,6 +62,9 @@ export async function recomputeUserPlan(userId: string): Promise<Tier> {
   const plan = rows
     .filter((r) => {
       if (!ENTITLING.has(r.status)) return false;
+      // Bought ahead to follow the current plan. It counts from a day before it
+      // starts, so there is no gap if the old plan's last event comes early.
+      if (r.startsAt && r.startsAt.getTime() > now + 86_400_000) return false;
       if (!ENTITLING_UNTIL_PERIOD_END.has(r.status)) return true;
       // A cancelled-but-paid-through row. No end date means we never learned
       // one, and stripping access on a guess is the worse error.
@@ -161,7 +168,7 @@ export async function applySubscriptionState(
     await db
       .update(subscriptions)
       .set({
-        status: state.status,
+        status: FINISHED.has(existing.status) ? existing.status : state.status,
         // Providers omit the period on some events; don't clobber a known end
         // date with null.
         ...(state.currentPeriodEnd ? { currentPeriodEnd: state.currentPeriodEnd } : {}),

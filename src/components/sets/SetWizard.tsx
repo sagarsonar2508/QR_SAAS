@@ -47,7 +47,7 @@ export default function SetWizard({ kind, left }: { kind: string; left: number |
   const [place, setPlace] = useState(def.place);
   // Start inside the plan's limit, so a free account can finish without editing.
   const [count, setCount] = useState(left === null ? def.places : Math.max(1, Math.min(def.places, left - 1)));
-  const [wantFeedback, setWantFeedback] = useState(true);
+  const [wantFeedback, setWantFeedback] = useState(left === null || left > 1);
   const [wantReview, setWantReview] = useState(false);
   const [googleReviewUrl, setGoogleReviewUrl] = useState("");
   const [saving, setSaving] = useState(false);

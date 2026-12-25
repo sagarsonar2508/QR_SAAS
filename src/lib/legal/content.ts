@@ -62,6 +62,8 @@ const terms: LegalDoc = {
       items: [
         "Paid plans are billed in advance, monthly or annually, and renew automatically until cancelled.",
         "You can cancel at any time. Cancellation stops future renewals; your plan remains active until the end of the period you have already paid for.",
+        "You can change plan at any time. A higher plan is charged and starts immediately, and the plan it replaces ends at that moment without a refund for its unused days. A lower plan, or a change between monthly and annual billing, starts and is first charged when the period you have already paid for ends.",
+        "If you subscribe at an offer price, that price applies to every renewal for as long as the same subscription continues. If it ends, or you change plan, the prices shown at that time apply.",
         "Payments are processed by third-party payment providers. We do not store your card details.",
         "We may change prices with at least 30 days' notice to existing subscribers. Price changes never apply to a period you have already paid for.",
       ],
@@ -304,7 +306,7 @@ const refund: LegalDoc = {
     { t: "h2", text: "Cancelling your subscription" },
     {
       t: "p",
-      text: "You can cancel at any time from the **Billing** page in your account. No notice period and no cancellation fee.",
+      text: "You can cancel at any time from the **Plan** page in your account. No notice period and no cancellation fee.",
     },
     {
       t: "ul",

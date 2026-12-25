@@ -53,6 +53,7 @@ src/lib/billing/
   countries.ts      COUNTRY_CURRENCY — the single source of truth for geo → money
   currency.ts       Request-scoped resolution (geo headers + cookie override)
   provider.ts       The BillingProvider interface and its normalised types
+  change.ts         Plan changes and cancelling: what starts when, what is stopped
   apply.ts          Folds provider events into our tables; webhook idempotency
   index.ts          Registry, routing, quota checks
   providers/
@@ -240,8 +241,40 @@ amount as well as the tier (migration `0004`), so the next checkout creates a
 provider plan at the new price. Existing subscribers stay on the price they
 signed up at.
 
-Last change: 25 Dec 2026. INR 149 / 399 / 1,499 a month and 999 / 2,999 / 11,999
-a year. USD 5 / 12 / 39 a month and 39 / 99 / 349 a year.
+Normal prices, set 25 Dec 2026: INR 149 / 399 / 1,499 a month and 999 / 2,999 /
+11,999 a year. USD 5 / 12 / 39 a month and 39 / 99 / 349 a year.
+
+### Offers
+
+`OFFER` in `tiers.ts` holds the name, the last day and the exact end. While it
+runs, `priceFor()` returns each tier's `offer` price, and the site shows the
+normal price crossed out. After `endsAt` everything goes back by itself, with no
+deploy. Anyone who subscribed keeps the offer price, because the amount is fixed
+in the subscription at the provider. That is what the site promises, so never
+move existing subscribers to a new price during or after an offer.
+
+New Year offer, until 31 Jan 2027: INR 99 / 249 / 999 a month and 699 / 1,999 /
+7,999 a year. USD 4 / 9 / 29 a month and 29 / 69 / 249 a year.
+
+### Changing plan
+
+`change.ts` holds the rules. Neither provider can edit a running subscription in
+every case (Razorpay refuses for UPI, PayPal wants a new approval), so a change
+is a new subscription plus stopping the old one.
+
+| Change | New plan starts | Old plan |
+|---|---|---|
+| Bigger plan | Today, paid today | Stopped today, no refund for days left |
+| Smaller plan, or monthly to yearly and back | When the paid time ends (`starts_at`) | Runs to its end, no further charge |
+| Old payment failed | Today | Stopped today |
+
+The old plan is only stopped once the new one is paid or approved.
+`stopReplaced()` does it, from the verify call, the webhook and the Plan page, so
+one provider error is repaired by the next call. If it fails it logs
+`REPLACED PLAN STILL CHARGING`.
+
+The Razorpay webhook must include `subscription.authenticated`. It tells us a
+plan that starts later has been approved, even if the browser was closed.
 
 ## Go-live checklist
 
@@ -256,7 +289,7 @@ parallel with development.
       from your country.
 - [ ] **VAT/sales-tax position decided for the USD side.** PayPal is *not* a
       merchant of record — selling SaaS to EU/UK businesses makes the tax
-      liability yours, not PayPal's. At Agency pricing ($79/mo) this is a real
+      liability yours, not PayPal's. At Agency pricing ($39/mo) this is a real
       exposure. A merchant-of-record provider is the standard fix.
 - [ ] **Razorpay KYC complete** and subscriptions enabled on the account (UPI
       Autopay and e-mandate registration are separate toggles).

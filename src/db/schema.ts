@@ -224,8 +224,13 @@ export const subscriptions = pgTable(
     period: text("period").notNull(),
     currency: text("currency").notNull().default("INR"),
     providerSubscriptionId: text("provider_subscription_id").notNull(),
+    // What it charges each period, in minor units. Null on rows from before
+    // this was recorded.
+    amount: integer("amount"),
     // created → active → cancelling → cancelled | halted | past_due | paused
     status: text("status").notNull().default("created"),
+    // Set when it begins later, once the old plan's paid time runs out.
+    startsAt: timestamp("starts_at", { withTimezone: true }),
     currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

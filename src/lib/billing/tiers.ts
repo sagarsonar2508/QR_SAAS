@@ -35,30 +35,40 @@ export const TIERS: Record<
     name: string;
     tagline: string;
     qrLimit: number;
+    /** Can make codes from an Excel or CSV list. */
+    bulk: boolean;
+    /** The normal prices. `offer` is charged instead while OFFER runs. */
     prices: Record<Currency, Record<Period, number>>;
+    offer?: Record<Currency, Record<Period, number>>;
     features: string[];
   }
 > = {
   free: {
     name: "Free",
     tagline: "For trying it out",
-    qrLimit: 3,
+    qrLimit: 2,
+    bulk: false,
     prices: {
       INR: { monthly: 0, yearly: 0 },
       USD: { monthly: 0, yearly: 0 },
     },
-    features: ["3 editable QR codes", "Unlimited scans", "Scan reports", "PNG and SVG downloads"],
+    features: ["2 editable QR codes", "Unlimited scans", "Scan reports", "PNG and SVG downloads"],
   },
   starter: {
     name: "Starter",
     tagline: "For one shop or side business",
-    qrLimit: 25,
+    qrLimit: 10,
+    bulk: false,
     prices: {
       INR: { monthly: 14900, yearly: 99900 },
       USD: { monthly: 500, yearly: 3900 },
     },
+    offer: {
+      INR: { monthly: 9900, yearly: 69900 },
+      USD: { monthly: 400, yearly: 2900 },
+    },
     features: [
-      "25 editable QR codes",
+      "10 editable QR codes",
       "Unlimited scans",
       "Scan reports by day, device and city",
       "No QRVeda line on your pages",
@@ -68,14 +78,19 @@ export const TIERS: Record<
   business: {
     name: "Business",
     tagline: "For busy places and several branches",
-    qrLimit: 100,
+    qrLimit: 50,
+    bulk: true,
     prices: {
       INR: { monthly: 39900, yearly: 299900 },
       USD: { monthly: 1200, yearly: 9900 },
     },
+    offer: {
+      INR: { monthly: 24900, yearly: 199900 },
+      USD: { monthly: 900, yearly: 6900 },
+    },
     features: [
-      "100 editable QR codes",
-      "Enough for a code on every table or product",
+      "50 editable QR codes",
+      "Make them all at once from an Excel or CSV list",
       "Everything in Starter",
     ],
   },
@@ -83,9 +98,14 @@ export const TIERS: Record<
     name: "Agency",
     tagline: "For agencies and print shops",
     qrLimit: 1000,
+    bulk: true,
     prices: {
       INR: { monthly: 149900, yearly: 1199900 },
       USD: { monthly: 3900, yearly: 34900 },
+    },
+    offer: {
+      INR: { monthly: 99900, yearly: 799900 },
+      USD: { monthly: 2900, yearly: 24900 },
     },
     features: [
       "1,000 editable QR codes",
@@ -114,14 +134,32 @@ export function qrLimitFor(plan: string): number {
   return TIERS[(plan as Tier) in TIERS ? (plan as Tier) : "free"].qrLimit;
 }
 
-export function priceFor(tier: Tier, currency: Currency, period: Period): number {
-  return TIERS[tier].prices[currency][period];
+/** A real offer with a real end: the prices go back by themselves. Whoever
+ *  subscribes during it keeps the price, because a subscription's amount is
+ *  fixed at the payment provider when it is created.
+ *
+ *  `endsAt` is when 31 January is over everywhere in the world. */
+export const OFFER = {
+  name: "New Year offer",
+  lastDay: "31 January",
+  endsAt: Date.parse("2027-02-01T12:00:00Z"),
+};
+
+export function offerOn(now = Date.now()): boolean {
+  return now < OFFER.endsAt;
+}
+
+/** What a plan costs right now. Pass `offer` where the answer must match what
+ *  the server already showed. */
+export function priceFor(tier: Tier, currency: Currency, period: Period, offer = offerOn()): number {
+  const t = TIERS[tier];
+  return ((offer && t.offer) || t.prices)[currency][period];
 }
 
 /** Whole-percent saving of a year paid upfront over twelve monthly payments. */
-export function yearlySaving(tier: Tier, currency: Currency): number {
-  const { monthly, yearly } = TIERS[tier].prices[currency];
-  return monthly ? Math.floor((1 - yearly / (monthly * 12)) * 100) : 0;
+export function yearlySaving(tier: Tier, currency: Currency, offer = offerOn()): number {
+  const monthly = priceFor(tier, currency, "monthly", offer);
+  return monthly ? Math.floor((1 - priceFor(tier, currency, "yearly", offer) / (monthly * 12)) * 100) : 0;
 }
 
 const LOCALES: Record<Currency, string> = {

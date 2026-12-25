@@ -1,6 +1,6 @@
-import { desc, eq } from "drizzle-orm";
+import type { Metadata } from "next";
+import { after } from "next/server";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
-import { db, subscriptions } from "@/db";
 import { requireUser } from "@/lib/auth";
 import {
   PAID_TIERS,
@@ -9,18 +9,23 @@ import {
   billingConfigured,
   billingCurrency,
   checkQrQuota,
-  getProvider,
-  isProviderId,
+  isTier,
+  offerOn,
+  type Period,
   type Tier,
 } from "@/lib/billing";
+import { planState, stopReplaced } from "@/lib/billing/change";
 import PlanCards from "@/components/billing/PlanCards";
 import CancelButton from "@/components/billing/CancelButton";
 import CurrencySwitcher from "@/components/billing/CurrencySwitcher";
 
+export const metadata: Metadata = { title: "Your plan" };
 export const dynamic = "force-dynamic";
 
-/** Statuses where offering self-service management makes sense. */
-const MANAGEABLE = ["active", "trialing", "past_due", "cancelling", "paused"];
+const day = (d: Date | null) =>
+  d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : null;
+const tierOf = (s: { tier: string }): Tier => (isTier(s.tier) ? s.tier : "free");
+const periodOf = (s: { period: string }): Period => (s.period === "yearly" ? "yearly" : "monthly");
 
 export default async function BillingPage({
   searchParams,
@@ -28,114 +33,89 @@ export default async function BillingPage({
   searchParams: Promise<{ checkout?: string; plan?: string; period?: string }>;
 }) {
   const user = await requireUser();
-  const { checkout, plan: requestedPlan, period: requestedPeriod } = await searchParams;
+  const { checkout, plan, period } = await searchParams;
   const configured = billingConfigured();
-  const quota = await checkQrQuota(user.id, user.plan, 0);
-  const tier = TIERS[(user.plan as Tier) in TIERS ? (user.plan as Tier) : "free"];
+  const [quota, { current, next }, currency] = await Promise.all([
+    checkQrQuota(user.id, user.plan, 0),
+    planState(user.id),
+    billingCurrency(),
+  ]);
+  // Catches a replaced plan the provider didn't let us stop at the time.
+  after(() => stopReplaced(user.id));
 
-  const [sub] = await db
-    .select()
-    .from(subscriptions)
-    .where(eq(subscriptions.userId, user.id))
-    .orderBy(desc(subscriptions.createdAt))
-    .limit(1);
-
-  const currency = await billingCurrency();
-  const tiers = (Object.keys(TIERS) as Tier[]).map((key) => ({
-    key,
-    name: TIERS[key].name,
-    tagline: TIERS[key].tagline,
-    features: TIERS[key].features,
-    monthly: TIERS[key].prices[currency].monthly,
-    yearly: TIERS[key].prices[currency].yearly,
-  }));
-
-  // Neither remaining provider has a hosted billing portal (Razorpay has none,
-  // PayPal offers no per-customer link we can mint), so the app's own cancel
-  // button is the only self-service path.
-  const manageable = !!sub && MANAGEABLE.includes(sub.status);
+  // An admin can give someone a plan by hand, without a subscription.
+  const tier = TIERS[isTier(user.plan) ? user.plan : "free"];
+  const until = day(current?.currentPeriodEnd ?? null);
+  const unpaid = !!current && ["past_due", "halted", "paused"].includes(current.status);
+  const status = !current
+    ? null
+    : next
+      ? `Changes to ${TIERS[tierOf(next)].name}, paid ${periodOf(next)}${next.startsAt ? `, on ${day(next.startsAt)}` : ""}.`
+      : current.status === "cancelling"
+        ? `Cancelled. You keep it ${until ? `until ${until}` : "until the time you paid for ends"}.`
+        : unpaid
+          ? "Your last payment didn't go through."
+          : `Paid ${periodOf(current)}.${until ? ` The next payment is on ${until}.` : ""}`;
 
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="sign-type text-3xl">Your plan</h1>
-          <p className="mt-1 text-gray-600">Upgrade when you need more codes. Cancel any time and your codes keep working.</p>
+          <p className="mt-1 text-gray-600">Change or cancel any time. Your codes keep working.</p>
         </div>
         <CurrencySwitcher currency={currency} options={availableCurrencies()} />
       </div>
 
-      {checkout === "complete" && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
-          <span>
-            Thank you, we have your payment. Your new plan starts in a few seconds. Refresh this page if it
-            still shows the old one.
-          </span>
-        </div>
+      {(checkout === "complete" || checkout === "done") && (
+        <p role="status" className="flex items-start gap-2.5 rounded-2xl bg-mint px-5 py-4 text-lg">
+          <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-brand-600" />
+          {checkout === "done"
+            ? "Thank you. That's all set."
+            : "Thank you. Your plan updates in a few seconds. Refresh this page if it still shows the old one."}
+        </p>
+      )}
+      {checkout === "cancelled" && (
+        <p role="status" className="rounded-2xl bg-gray-100 px-5 py-4 text-lg">You didn&apos;t pay, and nothing changed.</p>
       )}
 
       {!configured && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-          <span>
-            Payments aren&apos;t configured yet — the app is running in{" "}
-            <strong>free pilot mode</strong> with no plan limits. Set{" "}
-            <code>RAZORPAY_*</code> for India and <code>PAYPAL_*</code> for the rest
-            of the world in <code>.env</code> to go live. See{" "}
-            <code>docs/BILLING.md</code>.
-          </span>
-        </div>
+        <p className="flex items-start gap-2.5 rounded-2xl bg-amber-50 px-5 py-4 text-amber-900">
+          <AlertTriangle className="mt-1 h-5 w-5 shrink-0" />
+          Payments aren&apos;t set up on this server, so nothing is charged and there are no limits. See docs/BILLING.md.
+        </p>
       )}
 
-      <div className="card p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
         <div>
-          <p className="text-gray-600">
-            Current plan
-          </p>
-          <p className="text-xl font-bold text-gray-900 mt-0.5">{tier.name}</p>
-          {sub && sub.status !== "created" && (
-            <p className="text-sm text-gray-600 mt-1">
-              Subscription: {sub.status}
-              {sub.currentPeriodEnd &&
-                ` · renews/ends ${sub.currentPeriodEnd.toLocaleDateString("en-GB", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}`}
-            </p>
-          )}
+          <p className="text-2xl font-extrabold">{tier.name}</p>
+          {status && <p className={unpaid ? "font-bold text-red-700" : "text-gray-600"}>{status}</p>}
         </div>
-        <div className="text-right">
-          <p className="text-gray-600">
-            Codes used
-          </p>
-          <p className="text-xl font-bold text-gray-900 mt-0.5">
-            {quota.used}
-            <span className="text-sm text-gray-400 font-medium">
-              {" "}
-              / {configured ? quota.limit : "∞ (pilot)"}
-            </span>
-          </p>
-          {configured && manageable && sub.status !== "cancelling" && (
-            <CancelButton />
-          )}
-        </div>
+        <p className="text-lg">
+          <strong>{quota.used.toLocaleString("en-US")}</strong> of {configured ? quota.limit.toLocaleString("en-US") : "unlimited"} codes used
+        </p>
+        {configured && current && (next || current.status !== "cancelling") && <CancelButton until={until} />}
       </div>
 
       <PlanCards
-        tiers={tiers}
         currency={currency}
-        currentPlan={user.plan}
+        offer={offerOn()}
+        own={
+          current && {
+            tier: tierOf(current),
+            period: periodOf(current),
+            renews: current.status !== "cancelling",
+            unpaid,
+            paidUntil: until,
+          }
+        }
+        next={next && { tier: tierOf(next), period: periodOf(next) }}
+        used={quota.used}
         configured={configured}
         email={user.email}
         name={user.name}
-        autoStart={
-          requestedPlan && PAID_TIERS.includes(requestedPlan as Exclude<Tier, "free">)
-            ? requestedPlan
-            : null
-        }
-        autoPeriod={requestedPeriod === "yearly" ? "yearly" : "monthly"}
+        autoStart={PAID_TIERS.find((t) => t === plan) ?? null}
+        autoPeriod={period === "yearly" || period === "monthly" ? period : null}
       />
     </div>
   );

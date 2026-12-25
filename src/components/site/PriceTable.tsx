@@ -3,47 +3,34 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { TIERS, formatMoney, yearlySaving, type Currency, type Period, type Tier } from "@/lib/billing/tiers";
+import { TIERS, yearlySaving, type Currency, type Period, type Tier } from "@/lib/billing/tiers";
 import { planCtaHref } from "@/lib/next-path";
+import { OfferNote, PeriodPicker, Price } from "./Price";
 
-export default function PriceTable({ currency, signedIn }: { currency: Currency; signedIn: boolean }) {
+export default function PriceTable({ currency, signedIn, offer }: { currency: Currency; signedIn: boolean; offer: boolean }) {
   const [period, setPeriod] = useState<Period>("yearly");
-  const tiers = Object.keys(TIERS) as Tier[];
 
   return (
     <div>
-      <div role="group" aria-label="Billing" className="mb-6 inline-flex rounded-full bg-gray-100 p-1.5">
-        {(["yearly", "monthly"] as const).map((p) => (
-          <button
-            key={p}
-            type="button"
-            aria-pressed={p === period}
-            onClick={() => setPeriod(p)}
-            className={`rounded-full px-5 py-2.5 font-bold ${p === period ? "bg-white text-brand-800 shadow-soft" : "text-gray-600 hover:text-ink"}`}
-          >
-            {p === "yearly" ? "Pay yearly" : "Pay monthly"}
-          </button>
-        ))}
-      </div>
+      {offer && <OfferNote />}
+      <PeriodPicker period={period} onChange={setPeriod} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {tiers.map((key) => {
+        {(Object.keys(TIERS) as Tier[]).map((key) => {
           const t = TIERS[key];
-          const price = t.prices[currency];
           const free = key === "free";
           return (
             <div key={key} className={`card flex flex-col p-6 ${key === "starter" ? "ring-2 ring-brand-500" : ""}`}>
               <h3 className="text-xl font-bold">{t.name}</h3>
-              <p className="text-gray-600">{t.tagline}</p>
-              <p className="mt-4">
-                <span className="sign-type text-4xl">{formatMoney(price[period], currency)}</span>
-                {!free && <span className="text-gray-600"> a {period === "yearly" ? "year" : "month"}</span>}
-              </p>
+              <p className="text-gray-600 lg:min-h-13">{t.tagline}</p>
+              <div className="mt-4 flex flex-1 flex-col lg:flex-none lg:min-h-20 lg:justify-end">
+                <p><Price tier={key} currency={currency} period={period} offer={offer} /></p>
+              </div>
               <p className="min-h-6 text-sm text-brand-700">
                 {free
                   ? "No card needed"
                   : period === "yearly"
-                    ? `${yearlySaving(key, currency)}% less than paying monthly`
+                    ? `${yearlySaving(key, currency, offer)}% less than paying monthly`
                     : "Cancel any time"}
               </p>
               <ul className="mt-5 flex-1 space-y-2.5">

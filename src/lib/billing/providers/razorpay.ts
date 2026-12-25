@@ -56,7 +56,8 @@ async function api<T>(path: string, body?: object): Promise<T> {
  *  row is always scoped to that currency. */
 async function ensurePlan(
   tier: Exclude<Tier, "free">,
-  period: Period
+  period: Period,
+  amount: number
 ): Promise<string> {
   const [existing] = await db
     .select()
@@ -68,7 +69,7 @@ async function ensurePlan(
         eq(billingPlans.period, period),
         eq(billingPlans.currency, "INR"),
         // A changed price must mint a new plan, never reuse the old one.
-        eq(billingPlans.amount, TIERS[tier].prices.INR[period])
+        eq(billingPlans.amount, amount)
       )
     )
     .limit(1);
@@ -79,7 +80,7 @@ async function ensurePlan(
     interval: 1,
     item: {
       name: `QRVeda ${TIERS[tier].name} (${period})`,
-      amount: TIERS[tier].prices.INR[period],
+      amount,
       currency: "INR",
     },
   });
@@ -90,7 +91,7 @@ async function ensurePlan(
       tier,
       period,
       currency: "INR",
-      amount: TIERS[tier].prices.INR[period],
+      amount,
       providerPlanId: plan.id,
     })
     .onConflictDoNothing();
@@ -107,6 +108,7 @@ type SubscriptionEntity = {
   id: string;
   status: string;
   current_end?: number | null;
+  start_at?: number | null;
   notes?: Record<string, string> | null;
 };
 
@@ -140,17 +142,20 @@ export const razorpayProvider: BillingProvider = {
     tier,
     period,
     currency,
+    amount,
+    startsAt,
     user,
   }: CheckoutRequest): Promise<CheckoutResult> {
     if (currency !== "INR") {
       throw new Error(`Razorpay cannot charge ${currency}; route to a global provider.`);
     }
-    const planId = await ensurePlan(tier, period);
+    const planId = await ensurePlan(tier, period, amount);
     const sub = await api<{ id: string }>("/subscriptions", {
       plan_id: planId,
       // Razorpay requires a fixed number of cycles; 10 years of billing.
       total_count: period === "monthly" ? 120 : 10,
       customer_notify: 1,
+      ...(startsAt ? { start_at: Math.floor(startsAt.getTime() / 1000) } : {}),
       // `app` lets the webhook handler ignore other products sharing this
       // Razorpay account. Notes travel with the subscription entity on every
       // subsequent event.
@@ -219,6 +224,18 @@ export const razorpayProvider: BillingProvider = {
     };
 
     switch (event.event) {
+      // Approved now, first payment later: a plan change that waits for the old
+      // plan to run out. Without this, someone who closes the browser right
+      // after approving would have their old plan renew as well.
+      case "subscription.authenticated":
+        return {
+          ...base,
+          state:
+            (entity.start_at ?? 0) * 1000 > Date.now() + 3_600_000
+              ? { ...common, status: "active", entitled: true }
+              : null,
+        };
+
       case "subscription.activated":
       case "subscription.charged":
       case "subscription.resumed":
@@ -248,5 +265,10 @@ export const razorpayProvider: BillingProvider = {
     await api(`/subscriptions/${providerSubscriptionId}/cancel`, {
       cancel_at_cycle_end: opts?.now ? 0 : 1,
     });
+  },
+
+  async paidUntil(providerSubscriptionId) {
+    const sub = await api<SubscriptionEntity>(`/subscriptions/${providerSubscriptionId}`);
+    return sub.current_end ? new Date(sub.current_end * 1000) : null;
   },
 };

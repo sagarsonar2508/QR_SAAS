@@ -1,6 +1,6 @@
 import { count, eq } from "drizzle-orm";
 import { db, qrCodes } from "@/db";
-import { CURRENCIES, qrLimitFor, type Currency } from "./tiers";
+import { CURRENCIES, TIERS, qrLimitFor, type Currency } from "./tiers";
 import { resolveCurrency } from "./currency";
 import { settlePlan } from "./apply";
 import type { BillingProvider, ProviderId } from "./provider";
@@ -76,16 +76,17 @@ export async function checkQrQuota(
   userId: string,
   plan: string,
   adding = 1
-): Promise<{ ok: boolean; used: number; limit: number }> {
+): Promise<{ ok: boolean; used: number; limit: number; bulk: boolean }> {
   // users.plan is a webhook-written cache and can outlive the subscription that
   // set it — a PayPal cancellation is paid through a date, and no event fires
   // when that date passes. Settle it here rather than trusting the column.
-  const limit = qrLimitFor(await settlePlan(userId, plan));
+  const tier = await settlePlan(userId, plan);
+  const limit = qrLimitFor(tier);
   const [row] = await db
     .select({ used: count() })
     .from(qrCodes)
     .where(eq(qrCodes.userId, userId));
   const used = Number(row?.used ?? 0);
-  if (!billingConfigured()) return { ok: true, used, limit };
-  return { ok: used + adding <= limit, used, limit };
+  if (!billingConfigured()) return { ok: true, used, limit, bulk: true };
+  return { ok: used + adding <= limit, used, limit, bulk: TIERS[tier].bulk };
 }

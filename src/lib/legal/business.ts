@@ -45,7 +45,7 @@ export const BUSINESS = {
   country: "India",
 
   /** Shown as "last updated" on each policy. Bump when you change the text. */
-  lastUpdated: "28 July 2026",
+  lastUpdated: "25 December 2026",
 } as const;
 
 /** True when a field still holds its placeholder. */

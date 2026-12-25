@@ -103,7 +103,7 @@ export default async function QrListPage({ searchParams }: { searchParams: Promi
             </nav>
           )}
           <p className="flex flex-wrap gap-x-7 gap-y-2">
-            <Link href="/qrcodes/bulk" className="link">Make many at once</Link>
+            <Link href="/qrcodes/bulk" className="link">Create from Excel</Link>
             {label && <Link href={`/print/codes${forLabel}`} className="link">Print this group</Link>}
             <a href={`/api/qrcodes/export${forLabel}`} className="link">Download all codes</a>
             <a href={`/api/scans/export${forLabel}`} className="link">Download scan list</a>

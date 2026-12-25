@@ -146,7 +146,8 @@ async function api<T>(
  */
 async function ensurePlan(
   tier: Exclude<Tier, "free">,
-  period: Period
+  period: Period,
+  amountMinor: number
 ): Promise<string> {
   const [existing] = await db
     .select()
@@ -158,7 +159,7 @@ async function ensurePlan(
         eq(billingPlans.period, period),
         eq(billingPlans.currency, "USD"),
         // A changed price must mint a new plan, never reuse the old one.
-        eq(billingPlans.amount, TIERS[tier].prices.USD[period])
+        eq(billingPlans.amount, amountMinor)
       )
     )
     .limit(1);
@@ -175,7 +176,7 @@ async function ensurePlan(
 
   // Amounts live in minor units here but PayPal wants major units as a string,
   // so the /100 happens once, at the boundary.
-  const amount = (TIERS[tier].prices.USD[period] / 100).toFixed(2);
+  const amount = (amountMinor / 100).toFixed(2);
 
   const plan = await api<{ id: string }>("/v1/billing/plans", {
     body: {
@@ -215,7 +216,7 @@ async function ensurePlan(
       tier,
       period,
       currency: "USD",
-      amount: TIERS[tier].prices.USD[period],
+      amount: amountMinor,
       providerPlanId: plan.id,
     })
     .onConflictDoNothing();
@@ -347,6 +348,8 @@ export const paypalProvider: BillingProvider = {
     tier,
     period,
     currency,
+    amount,
+    startsAt,
     user,
     returnUrl,
   }: CheckoutRequest): Promise<CheckoutResult> {
@@ -354,7 +357,7 @@ export const paypalProvider: BillingProvider = {
       throw new Error(`PayPal is not configured to charge ${currency}.`);
     }
 
-    const planId = await ensurePlan(tier, period);
+    const planId = await ensurePlan(tier, period, amount);
 
     const sub = await api<{
       id: string;
@@ -362,10 +365,15 @@ export const paypalProvider: BillingProvider = {
       links?: { rel: string; href: string }[];
     }>("/v1/billing/subscriptions", {
       // PayPal deduplicates on this header, so a double-clicked Upgrade button
-      // cannot mint two subscriptions for the same user, plan and period.
-      headers: { "PayPal-Request-Id": `${user.id}:${tier}:${period}` },
+      // cannot mint two subscriptions for the same user, plan and period. The
+      // price and the ten-minute window keep a later purchase from being handed
+      // back an old, cancelled or differently priced one.
+      headers: {
+        "PayPal-Request-Id": `${user.id}:${tier}:${period}:${amount}:${startsAt ? "later" : "now"}:${Math.floor(Date.now() / 600_000)}`,
+      },
       body: {
         plan_id: planId,
+        ...(startsAt ? { start_time: startsAt.toISOString() } : {}),
         // Attribution for the webhook, which arrives before any local row on a
         // hosted-checkout flow. Capped at PayPal's 127 characters.
         custom_id: JSON.stringify({ userId: user.id, tier, period }).slice(0, 127),
@@ -436,5 +444,11 @@ export const paypalProvider: BillingProvider = {
     await api(`/v1/billing/subscriptions/${providerSubscriptionId}/cancel`, {
       body: { reason: "Cancelled by the customer in QRVeda." },
     });
+  },
+
+  async paidUntil(providerSubscriptionId) {
+    const sub = await api<PayPalSubscription>(`/v1/billing/subscriptions/${providerSubscriptionId}`);
+    const next = sub.billing_info?.next_billing_time;
+    return next ? new Date(next) : null;
   },
 };

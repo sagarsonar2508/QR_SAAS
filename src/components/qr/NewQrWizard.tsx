@@ -140,8 +140,8 @@ export default function NewQrWizard({
             <span className="text-gray-600">A code for every table, room or counter</span>
           </Link>
           <Link href="/qrcodes/bulk" className="rounded-2xl bg-mint p-5 hover:bg-brand-100">
-            <span className="block text-lg font-bold">Make many at once</span>
-            <span className="text-gray-600">Paste a list from a spreadsheet</span>
+            <span className="block text-lg font-bold">Create from Excel</span>
+            <span className="text-gray-600">A code for every row, on Business and Agency</span>
           </Link>
         </div>
       </div>
