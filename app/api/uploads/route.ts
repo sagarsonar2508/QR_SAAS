@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { nanoid } from "nanoid";
 import { getSessionUser } from "@/lib/auth";
 import { mailConfigured } from "@/lib/mailer";
 import { POLICIES, enforce } from "@/lib/rate-limit";
+import { saveFile } from "@/lib/storage";
 
-const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 const MAX_BYTES = 10 * 1024 * 1024;
 
 /** File type from the first bytes. The name and Content-Type come from the
@@ -59,7 +57,11 @@ export async function POST(req: Request) {
   }
 
   const name = `${nanoid(21)}.${ext}`;
-  await mkdir(UPLOAD_DIR, { recursive: true });
-  await writeFile(path.join(UPLOAD_DIR, name), data);
+  try {
+    await saveFile(name, data);
+  } catch (e) {
+    console.error("[uploads]", (e as Error).message);
+    return NextResponse.json({ error: "We couldn't save that file. Please try again in a minute." }, { status: 503 });
+  }
   return NextResponse.json({ url: `/files/${name}` });
 }

@@ -218,12 +218,9 @@ pm2 start qrveda
 
 ## Known gaps
 
-- **Uploads are not backed up.** Customer PDFs and images go to `uploads/` on
-  local disk, outside the database, and this script does not touch them. There
-  is currently no `uploads/` directory in production — nothing has been uploaded
-  yet — so nothing is at risk *today*. It becomes real the first time a
-  restaurant uploads a menu. Moving uploads to object storage is the fix and is
-  tracked in PLAN.md §3.4.
+- **Uploads are not in these dumps.** Customer PDFs and images live in their own
+  bucket, `gs://qrveda-uploads`, which keeps deleted files for 30 days and which
+  the server cannot delete from. See [STORAGE.md](STORAGE.md).
 - **No monitoring.** A silently failing cron job is indistinguishable from a
   working one until you look. `MAILTO` in the crontab, or an uptime check on the
   log's freshness, would close this.

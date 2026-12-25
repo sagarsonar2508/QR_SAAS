@@ -25,7 +25,7 @@ There is a seeded test account from the verification run: `test@example.com` / `
 - Editing a QR re-resolves its destination — printed codes never change.
 - WiFi and Contact Card QRs are **static** (payload encoded into the image): they work offline but can't be edited after printing and don't track scans.
 - QR images are generated locally as PNG (128–4096px) or SVG at `app/api/qrcodes/[id]/image`.
-- PDF/image uploads land on local disk (`uploads/`), served via `/files/[name]` — swap the storage layer for GCS in production without changing URLs.
+- PDF/image uploads go to a private Google Cloud Storage bucket (`UPLOADS_BUCKET`), or to `uploads/` on a laptop, and are served via `/files/[name]`. See [docs/STORAGE.md](docs/STORAGE.md).
 
 ## Business sets
 
@@ -90,4 +90,4 @@ src/components/      client components (wizard, charts, actions)
 
 - Serve redirects from a **separate domain** from the app.
 - Add rate limiting, email verification, and destination URL scanning before public launch.
-- Point `DATABASE_URL` at Cloud SQL; move uploads to GCS; add GeoLite2 for city-level geo.
+- Point `DATABASE_URL` at Cloud SQL; add GeoLite2 for city-level geo.

@@ -31,8 +31,8 @@ set -euo pipefail
 #      QR code in the world points at it — so the deploy verifies it answers
 #      before reporting success.
 #
-# Uploads live in uploads/ on the server and are NOT touched by this script.
-# They are also not backed up; see PLAN.md §3.4.
+# Uploads live in a Google Cloud Storage bucket and are NOT touched by this
+# script; see docs/STORAGE.md.
 #
 # Usage:
 #   cp deploymentScript/deploy.env.example deploymentScript/deploy.env   # once

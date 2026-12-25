@@ -1,37 +1,24 @@
 import { NextResponse } from "next/server";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { loadFile } from "@/lib/storage";
 
-const UPLOAD_DIR = path.join(process.cwd(), "uploads");
-
-const TYPES: Record<string, string> = {
-  ".pdf": "application/pdf",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".webp": "image/webp",
-  ".gif": "image/gif",
-};
-
-export async function GET(
-  _req: Request,
-  { params }: { params: Promise<{ name: string }> }
-) {
+export async function GET(_req: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  // Uploaded names are nanoid + known extension; reject anything else.
-  if (!/^[\w-]+\.(pdf|png|jpg|webp|gif)$/.test(name)) {
-    return new NextResponse("Not found", { status: 404 });
-  }
+  let file;
   try {
-    const data = await readFile(path.join(UPLOAD_DIR, name));
-    const type = TYPES[path.extname(name)] ?? "application/octet-stream";
-    return new NextResponse(new Uint8Array(data), {
-      headers: {
-        "Content-Type": type,
-        "Cache-Control": "public, max-age=3600",
-        "Content-Disposition": "inline",
-      },
-    });
-  } catch {
-    return new NextResponse("Not found", { status: 404 });
+    file = await loadFile(name);
+  } catch (e) {
+    console.error("[files]", name, (e as Error).message);
+    return new NextResponse("Please try again in a moment", { status: 503, headers: { "Cache-Control": "no-store" } });
   }
+  if (!file) return new NextResponse("Not found", { status: 404 });
+  return new NextResponse(new Uint8Array(file.data), {
+    headers: {
+      "Content-Type": file.type,
+      // A new upload always gets a new name, so Cloudflare can keep a copy and
+      // most scans never reach this server or the bucket.
+      "Cache-Control": "public, max-age=86400",
+      "Content-Disposition": "inline",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }

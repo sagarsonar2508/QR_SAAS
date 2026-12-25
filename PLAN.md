@@ -164,7 +164,7 @@ Everything in this phase exists to serve the customers from Phase 0. If a featur
 
 **QR types (10 shipped)**
 ✅ Website, WhatsApp (`wa.me` with prefilled text), Phone, Email, SMS, UPI (`upi://` deep link — table stakes, never a paid pitch), PDF upload, Image upload, WiFi (static), vCard/contact (static).
-🔲 Uploads go to local disk for dev — swap to GCS behind the same `/files/` URL for production.
+✅ Uploads go to a private GCS bucket behind the same `/files/` URL (docs/STORAGE.md).
 *Menu, Instagram, Google Review, etc. are just Website/PDF QRs with templates — add as presets, not as engineering work.*
 
 **Scan analytics**
@@ -240,7 +240,7 @@ a route to selling abroad.
 - 🔲 Error tracking (self-hosted GlitchTip or Sentry free tier). Errors currently reach
   server logs only, so a broken redirect is reported by a customer, not by monitoring.
 - 🔲 Uptime monitoring on the redirect endpoint.
-- 🔲 Uploads still on local disk (`uploads/`) — not backed up, lost on server rebuild.
+- ✅ Uploads live in `gs://qrveda-uploads` (25 Dec 2026, docs/STORAGE.md).
   Swap to object storage behind the same `/files/` URL.
 - ✅ Cloudflare in front (proxy, TLS, geo headers, DDoS absorption).
 
@@ -280,7 +280,7 @@ a route to selling abroad.
 
 **Before meaningful revenue**
 5. 🔲 **Tests.** None exist. Billing and `redirect-rules` first — both were verified by hand and nothing prevents regression.
-6. 🔲 **Uploads to object storage.**
+6. ✅ **Uploads to object storage** (25 Dec 2026, docs/STORAGE.md).
 7. 🔲 **Self-serve account deletion** — the privacy policy promises deletion on request; today it's manual.
 8. ⚠️ **PayPal go-live — live, but untested with money** (10 Sep 2026).
    Done: QRVeda's own live REST app (`qrveda`, client `BAABy5zt…`), `PAYPAL_*`

@@ -1,8 +1,7 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import sharp from "sharp";
 import type { QrCode } from "@/db";
 import { buildStaticContent } from "./qr-types";
+import { loadFile } from "./storage";
 import { renderHalftoneQrSvg, renderQrSvg } from "./qr-render";
 
 export function appUrl() {
@@ -16,13 +15,6 @@ export function qrContentFor(qr: QrCode): string {
   return buildStaticContent(qr.type, qr.payload) ?? "";
 }
 
-const MIME: Record<string, string> = {
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".webp": "image/webp",
-  ".gif": "image/gif",
-};
-
 /** SVG <image> hrefs must be data: URLs — neither sharp nor <img>-embedded
  *  SVGs load external resources. Uploads only: fetching an address a user typed
  *  would let them read things only this server can reach. */
@@ -30,10 +22,8 @@ async function logoToDataUrl(logoUrl: string | null | undefined): Promise<string
   if (!logoUrl) return null;
   try {
     if (logoUrl.startsWith("/files/")) {
-      const name = logoUrl.slice("/files/".length);
-      if (!/^[\w-]+\.(png|jpg|webp|gif)$/.test(name)) return null;
-      const buf = await readFile(path.join(process.cwd(), "uploads", name));
-      return `data:${MIME[path.extname(name)]};base64,${buf.toString("base64")}`;
+      const file = await loadFile(logoUrl.slice("/files/".length));
+      if (file?.type.startsWith("image/")) return `data:${file.type};base64,${file.data.toString("base64")}`;
     }
   } catch {
     // Fall through — a broken logo must never break QR generation.
