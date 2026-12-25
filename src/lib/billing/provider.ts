@@ -84,7 +84,9 @@ export interface BillingProvider {
     headers: Headers
   ): WebhookDelivery | null | Promise<WebhookDelivery | null>;
 
-  cancelSubscription(providerSubscriptionId: string): Promise<void>;
+  /** Stops future charges. The customer normally keeps the time they paid for;
+   *  `now` ends the subscription at once, for an account being deleted. */
+  cancelSubscription(providerSubscriptionId: string, opts?: { now?: boolean }): Promise<void>;
 }
 
 /* Removed with Paddle (10 Sep 2026): `hasPortal` and `portalUrl()`.

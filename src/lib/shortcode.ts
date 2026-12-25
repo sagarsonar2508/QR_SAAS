@@ -8,6 +8,7 @@ export const newShortCode = customAlphabet(alphabet, 7);
 // Path segments that can never be QR short codes (they collide with app routes).
 export const RESERVED_CODES = new Set([
   "api",
+  "account",
   "login",
   "signup",
   "dashboard",

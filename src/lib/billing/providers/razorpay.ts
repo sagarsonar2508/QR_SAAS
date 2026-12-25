@@ -242,11 +242,11 @@ export const razorpayProvider: BillingProvider = {
     }
   },
 
-  async cancelSubscription(providerSubscriptionId) {
+  async cancelSubscription(providerSubscriptionId, opts) {
     // Cancels at cycle end — the user keeps the plan until the period they paid
     // for runs out (the webhook downgrades them when Razorpay fires cancelled).
     await api(`/subscriptions/${providerSubscriptionId}/cancel`, {
-      cancel_at_cycle_end: 1,
+      cancel_at_cycle_end: opts?.now ? 0 : 1,
     });
   },
 };

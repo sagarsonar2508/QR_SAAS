@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Logo from "@/components/site/Logo";
 import { redirect } from "next/navigation";
-import { Globe, LogOut, ShieldCheck } from "lucide-react";
+import { CircleUserRound, Globe, LogOut, ShieldCheck } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { isAdminUser } from "@/lib/admin/auth";
 import { SidebarNav, MobileNav } from "@/components/AppNav";
@@ -47,12 +47,12 @@ export default async function AppLayout({
             <span className="w-8 h-8 shrink-0 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">
               {initials || "U"}
             </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-gray-900 truncate leading-tight">
+            <Link href="/account" className="min-w-0 flex-1" title="Your account">
+              <span className="block text-sm font-medium text-gray-900 truncate leading-tight">
                 {user.name}
-              </p>
-              <p className="text-xs text-gray-500 truncate">{user.email}</p>
-            </div>
+              </span>
+              <span className="block text-xs text-gray-500 truncate">{user.email}</span>
+            </Link>
             <form action="/api/auth/logout" method="POST">
               <button
                 className="text-gray-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50"
@@ -83,11 +83,9 @@ export default async function AppLayout({
         <Link href="/" aria-label="QRVeda website" className="flex items-center gap-2">
           <Logo />
         </Link>
-        <form action="/api/auth/logout" method="POST">
-          <button className="flex items-center gap-1.5 p-2 text-sm font-bold text-gray-600 hover:text-red-700">
-            <LogOut className="w-3.5 h-3.5" /> Log out
-          </button>
-        </form>
+        <Link href="/account" className="flex items-center gap-1.5 p-2 text-sm font-bold text-gray-600 hover:text-ink">
+          <CircleUserRound className="h-5 w-5" /> Account
+        </Link>
       </header>
       <MobileNav />
 

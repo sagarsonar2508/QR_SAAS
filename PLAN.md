@@ -281,7 +281,7 @@ a route to selling abroad.
 **Before meaningful revenue**
 5. 🔲 **Tests.** None exist. Billing and `redirect-rules` first — both were verified by hand and nothing prevents regression.
 6. ✅ **Uploads to object storage** (25 Dec 2026, docs/STORAGE.md).
-7. 🔲 **Self-serve account deletion** — the privacy policy promises deletion on request; today it's manual.
+7. ✅ **Self-serve account deletion** — Account page → Delete my account (25 Dec 2026). Stops payments first, then deletes everything, uploads included.
 8. ⚠️ **PayPal go-live — live, but untested with money** (10 Sep 2026).
    Done: QRVeda's own live REST app (`qrveda`, client `BAABy5zt…`), `PAYPAL_*`
    on the server, webhook `19F11703YT081133Y` on

@@ -136,6 +136,18 @@ echo "    Local HEAD: $(git rev-parse --short HEAD) on $(git rev-parse --abbrev-
 echo ""
 echo "==> [2/7] Building into $BUILD_DIR (this machine, not the server)"
 rm -rf "$BUILD_DIR"
+
+# `next build` rewrites these to mention $BUILD_DIR, which left the repo dirty
+# after every deploy. Put back exactly what was here, even if the deploy fails.
+GENERATED="tsconfig.json next-env.d.ts tsconfig.tsbuildinfo"
+KEEP="$(mktemp -d)"
+for f in $GENERATED; do [ -f "$f" ] && cp -p "$f" "$KEEP/"; done
+restore_generated() {
+  for f in $GENERATED; do [ -f "$KEEP/$f" ] && cp -p "$KEEP/$f" "$f"; done
+  rm -rf "$KEEP"
+}
+trap restore_generated EXIT
+
 # APP_URL is set here because sitemap.xml, robots.txt and page metadata are
 # rendered DURING the build, and this machine's .env says localhost.
 APP_URL="$HEALTH_URL" NEXT_DIST_DIR="$BUILD_DIR" npm run build

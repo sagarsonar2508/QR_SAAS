@@ -26,9 +26,14 @@ Without `UPLOADS_BUCKET` (on a laptop), files go to the `uploads/` folder.
 ## Access
 
 There is no key. The server signs in as itself
-(`541950759056-compute@developer.gserviceaccount.com`) with two roles on this
-bucket only: Object Creator and Object Viewer. It cannot delete or overwrite, so
-a broken-into server cannot wipe customer files. Delete files by hand:
+(`541950759056-compute@developer.gserviceaccount.com`) with roles on this bucket
+only: Object Creator, Object Viewer and `qrvedaFileRemover`, a custom role that
+holds one permission, `storage.objects.delete`.
+
+Deleting is only used when someone deletes their account
+(`src/lib/delete-account.ts`). Anything deleted can be brought back for 30 days.
+If a file can't be deleted, the account still goes and the log says
+`[account] file not deleted <name>`. Remove that one by hand:
 
 ```
 gcloud storage rm gs://qrveda-uploads/uploads/<name>
@@ -43,4 +48,8 @@ gcloud storage buckets create $B --location=asia-south1 \
   --uniform-bucket-level-access --public-access-prevention --soft-delete-duration=30d
 gcloud storage buckets add-iam-policy-binding $B --member=$SA --role=roles/storage.objectCreator
 gcloud storage buckets add-iam-policy-binding $B --member=$SA --role=roles/storage.objectViewer
+gcloud iam roles create qrvedaFileRemover --project=<project> \
+  --title="QRVeda file remover" --permissions=storage.objects.delete
+gcloud storage buckets add-iam-policy-binding $B --member=$SA \
+  --role=projects/<project>/roles/qrvedaFileRemover
 ```

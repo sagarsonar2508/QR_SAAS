@@ -139,7 +139,7 @@ const terms: LegalDoc = {
     { t: "h2", text: "10. Termination" },
     {
       t: "p",
-      text: "You may stop using the Service and delete your account at any time. We may suspend or terminate your account if you materially breach these Terms, or if we are required to by law. Where practical we will give notice first.",
+      text: "You may stop using the Service and delete your account at any time from the Account page. Deleting it ends any subscription at once and stops your QR codes, including printed ones. We may suspend or terminate your account if you materially breach these Terms, or if we are required to by law. Where practical we will give notice first.",
     },
 
     { t: "h2", text: "11. Changes to these Terms" },
@@ -268,7 +268,7 @@ const privacy: LegalDoc = {
     { t: "h2", text: "9. Your rights" },
     {
       t: "p",
-      text: `You can access and correct most of your information directly in the app. To request a copy of your data, correction, or deletion of your account, email ${email} and we will respond within a reasonable period.`,
+      text: `You can access and correct most of your information directly in the app. You can delete your account yourself at any time from the Account page. To request a copy of your data, a correction, or help with deletion, email ${email} and we will respond within a reasonable period.`,
     },
 
     { t: "h2", text: "10. Security" },

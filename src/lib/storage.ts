@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /** Where uploads live: a private Google Cloud Storage bucket when
@@ -60,6 +60,15 @@ export async function saveFile(name: string, data: Buffer): Promise<void> {
     body: new Uint8Array(data),
   });
   if (!res.ok) throw new Error(`Bucket refused the upload (${res.status})`);
+}
+
+export async function deleteFile(name: string): Promise<void> {
+  if (!NAME.test(name)) throw new Error("Bad file name");
+  if (!BUCKET) return rm(path.join(FOLDER, name), { force: true });
+  const res = await google(`/storage/v1/b/${BUCKET}/o/${encodeURIComponent(FOLDER_IN_BUCKET + name)}`, {
+    method: "DELETE",
+  });
+  if (!res.ok && res.status !== 404) throw new Error(`Bucket refused the delete (${res.status})`);
 }
 
 /** The file and its type, or null if there is no such file. Throws when the
