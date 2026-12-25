@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Logo from "@/components/site/Logo";
 import { redirect } from "next/navigation";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { Globe, LogOut, ShieldCheck } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import { isAdminUser } from "@/lib/admin/auth";
 import { SidebarNav, MobileNav } from "@/components/AppNav";
@@ -32,11 +32,15 @@ export default async function AppLayout({
   return (
     <div className="min-h-screen bg-page">
       <aside className="fixed inset-y-0 left-0 w-60 bg-white shadow-soft hidden md:flex flex-col">
-        <Link href="/dashboard" className="flex items-center gap-2.5 px-5 h-20">
+        <Link href="/" aria-label="QRVeda website" className="flex items-center gap-2.5 px-5 h-20">
           <Logo />
         </Link>
 
         <SidebarNav />
+
+        <Link href="/" className="mx-3 mb-3 flex items-center gap-3 rounded-xl px-4 py-3 font-bold text-gray-600 hover:bg-gray-100 hover:text-ink">
+          <Globe className="h-5 w-5 text-gray-400" /> QRVeda website
+        </Link>
 
         <div className="p-3 border-t border-gray-100">
           <div className="flex items-center gap-2.5 rounded-xl px-2 py-2 hover:bg-gray-50">
@@ -76,7 +80,7 @@ export default async function AppLayout({
 
       {/* Mobile top bar + bottom tab bar */}
       <header className="md:hidden sticky top-0 z-10 bg-white/95 backdrop-blur shadow-soft flex items-center justify-between px-4 h-16">
-        <Link href="/dashboard" className="flex items-center gap-2">
+        <Link href="/" aria-label="QRVeda website" className="flex items-center gap-2">
           <Logo />
         </Link>
         <form action="/api/auth/logout" method="POST">
