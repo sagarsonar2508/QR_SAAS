@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import AuthForm from "@/components/AuthForm";
 import { getSessionUser } from "@/lib/auth";
 import { safeNextPath } from "@/lib/next-path";
+
+export const metadata: Metadata = { title: "Log in", robots: { index: false, follow: true } };
 
 export default async function LoginPage({
   searchParams,

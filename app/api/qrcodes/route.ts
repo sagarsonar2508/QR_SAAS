@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { db, qrCodes } from "@/db";
 import { getSessionUser } from "@/lib/auth";
 import { checkQrQuota } from "@/lib/billing";
-import { newShortCode, RESERVED_CODES } from "@/lib/shortcode";
+import { appRules, cleanLabel, destinationFor, freshCode } from "@/lib/codes";
 import {
   QR_TYPES,
-  buildDestination,
+  cleanPayload,
   validatePayload,
 } from "@/lib/qr-types";
 import { parseRedirectRules } from "@/lib/redirect-rules";
@@ -57,40 +57,32 @@ export async function POST(req: Request) {
   const name = String(body.name ?? "").trim();
   if (!name) return NextResponse.json({ error: "Name is required" }, { status: 400 });
 
-  const payload: Record<string, string> = {};
-  for (const field of def.fields) {
-    const v = body.payload?.[field.key];
-    if (typeof v === "string" && v.trim()) payload[field.key] = v.trim();
-  }
+  const payload = cleanPayload(type, body.payload);
 
   const validationError = validatePayload(type, payload);
   if (validationError) {
     return NextResponse.json({ error: validationError }, { status: 400 });
   }
 
-  let code = newShortCode();
-  while (RESERVED_CODES.has(code)) code = newShortCode();
-
+  const code = freshCode();
   const isDynamic = !def.isStatic;
-  // Feedback QRs point at our own hosted form, keyed by the short code.
-  const destination = !isDynamic
-    ? ""
-    : type === "feedback"
-      ? `/f/${code}`
-      : (buildDestination(type, payload) ?? "");
+  const destination = destinationFor(type, code, payload);
 
   const hexColor = (v: unknown, fallback: string) =>
     typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback;
   const shapes = ["square", "rounded", "dots", "classy", "classy-rounded", "extra-rounded"];
+  // Our own uploads only: these are read by the server when it draws the code.
   const fileUrl = (v: unknown) =>
-    typeof v === "string" && /^(\/files\/|https?:\/\/)/.test(v) ? v : null;
+    typeof v === "string" && /^\/files\/[\w-]+\.\w+$/.test(v) ? v : null;
   const logoUrl = fileUrl(body.logoUrl);
   const blendImageUrl = fileUrl(body.blendImageUrl);
 
   // Smart redirects (device targeting + schedule) only apply to dynamic QRs.
   const parsedRules = isDynamic
-    ? parseRedirectRules(body.redirectRules)
-    : { rules: null };
+    ? type === "app"
+      ? { rules: appRules(payload), error: undefined }
+      : parseRedirectRules(body.redirectRules)
+    : { rules: null, error: undefined };
   if (parsedRules.error) {
     return NextResponse.json({ error: parsedRules.error }, { status: 400 });
   }
@@ -105,6 +97,7 @@ export async function POST(req: Request) {
       payload,
       destination,
       isDynamic,
+      label: cleanLabel(body.label),
       fgColor: hexColor(body.fgColor, "#111827"),
       bgColor: hexColor(body.bgColor, "#FFFFFF"),
       ecLevel: ["L", "M", "Q", "H"].includes(body.ecLevel) ? body.ecLevel : "M",

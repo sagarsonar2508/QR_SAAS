@@ -24,7 +24,8 @@ const MIME: Record<string, string> = {
 };
 
 /** SVG <image> hrefs must be data: URLs — neither sharp nor <img>-embedded
- *  SVGs load external resources. Local uploads are read from disk. */
+ *  SVGs load external resources. Uploads only: fetching an address a user typed
+ *  would let them read things only this server can reach. */
 async function logoToDataUrl(logoUrl: string | null | undefined): Promise<string | null> {
   if (!logoUrl) return null;
   try {
@@ -33,15 +34,6 @@ async function logoToDataUrl(logoUrl: string | null | undefined): Promise<string
       if (!/^[\w-]+\.(png|jpg|webp|gif)$/.test(name)) return null;
       const buf = await readFile(path.join(process.cwd(), "uploads", name));
       return `data:${MIME[path.extname(name)]};base64,${buf.toString("base64")}`;
-    }
-    if (/^https?:\/\//.test(logoUrl)) {
-      const res = await fetch(logoUrl, { signal: AbortSignal.timeout(5000) });
-      if (!res.ok) return null;
-      const type = res.headers.get("content-type") ?? "";
-      if (!type.startsWith("image/")) return null;
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length > 2 * 1024 * 1024) return null;
-      return `data:${type};base64,${buf.toString("base64")}`;
     }
   } catch {
     // Fall through — a broken logo must never break QR generation.

@@ -1,58 +1,63 @@
 @import "tailwindcss";
 
+/* QRVeda's look comes from printed signs: ink on white, one sign-yellow,
+   square corners. `brand` runs from yellow tints (50-300) to ink (500+), so
+   filled buttons are ink and highlights are yellow. */
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;
+
+  --color-sign: #ffd400;
+  --color-ink: #161613;
+  --color-brand-50: #fff8d1;
+  --color-brand-100: #fff0a3;
+  --color-brand-200: #ffe45c;
+  --color-brand-300: #c9c4ae;
+  --color-brand-400: #6b6859;
+  --color-brand-500: #2b2a25;
+  --color-brand-600: #161613;
+  --color-brand-700: #000000;
+  --color-brand-800: #000000;
+  --color-brand-900: #000000;
+
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
 }
 
 body {
   font-family: var(--font-sans);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
+/* Wide, heavy cut of Archivo, the way shop signs are set. */
+.sign-type {
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
 ::selection {
-  background: rgb(99 102 241 / 0.2);
+  background: var(--color-sign);
+  color: var(--color-ink);
 }
 
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.animate-fade-up {
-  animation: fade-up 0.45s ease-out both;
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-sign);
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.marquee-track {
-  animation: marquee 28s linear infinite;
-}
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-
-@keyframes grow-bar {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-.animate-grow-bar {
-  transform-origin: bottom;
-  animation: grow-bar 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

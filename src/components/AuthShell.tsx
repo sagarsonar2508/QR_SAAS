@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { QrCode } from "lucide-react";
+import Logo from "@/components/site/Logo";
 
 /** Shared frame for the standalone auth screens (forgot, reset, verify) so they
  *  match the login and signup pages. */
@@ -18,10 +18,7 @@ export default function AuthShell({
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2 mb-8">
-          <span className="bg-indigo-600 text-white rounded-lg p-1.5">
-            <QrCode className="w-5 h-5" />
-          </span>
-          <span className="text-xl font-bold text-gray-900">QRVeda</span>
+          <Logo />
         </Link>
 
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">

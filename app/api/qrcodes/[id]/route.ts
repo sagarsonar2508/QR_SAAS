@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db, qrCodes } from "@/db";
 import { getSessionUser } from "@/lib/auth";
-import { QR_TYPES, buildDestination, validatePayload } from "@/lib/qr-types";
+import { appRules, cleanLabel, destinationFor } from "@/lib/codes";
+import { cleanPayload, validatePayload } from "@/lib/qr-types";
 import { parseRedirectRules } from "@/lib/redirect-rules";
 
 async function ownedQr(id: string, userId: string) {
@@ -33,6 +34,7 @@ export async function PATCH(
   if (typeof body.name === "string" && body.name.trim()) {
     updates.name = body.name.trim();
   }
+  if ("label" in body) updates.label = cleanLabel(body.label);
   if (typeof body.active === "boolean") {
     updates.active = body.active;
   }
@@ -44,13 +46,13 @@ export async function PATCH(
     updates.logoUrl = null;
   } else if (
     typeof body.logoUrl === "string" &&
-    /^(\/files\/|https?:\/\/)/.test(body.logoUrl)
+    /^\/files\/[\w-]+\.\w+$/.test(body.logoUrl)
   ) {
     updates.logoUrl = body.logoUrl;
   }
 
   // Smart redirects: explicit null clears rules; an object replaces them.
-  if ("redirectRules" in body && qr.isDynamic) {
+  if ("redirectRules" in body && qr.isDynamic && qr.type !== "app") {
     const parsed = parseRedirectRules(body.redirectRules);
     if (parsed.error) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
@@ -62,20 +64,14 @@ export async function PATCH(
   // dynamic QRs. Static QRs (wifi/vcard) can also update payload, but the
   // printed image won't change; the UI warns about that.
   if (body.payload && typeof body.payload === "object") {
-    const def = QR_TYPES[qr.type];
-    const payload: Record<string, string> = {};
-    for (const field of def.fields) {
-      const v = body.payload[field.key];
-      if (typeof v === "string" && v.trim()) payload[field.key] = v.trim();
-    }
+    const payload = cleanPayload(qr.type, body.payload);
     const validationError = validatePayload(qr.type, payload);
     if (validationError) {
       return NextResponse.json({ error: validationError }, { status: 400 });
     }
     updates.payload = payload;
-    if (qr.isDynamic && qr.type !== "feedback") {
-      updates.destination = buildDestination(qr.type, payload) ?? "";
-    }
+    updates.destination = destinationFor(qr.type, qr.code, payload);
+    if (qr.type === "app") updates.redirectRules = appRules(payload);
   }
 
   await db.update(qrCodes).set(updates).where(eq(qrCodes.id, qr.id));

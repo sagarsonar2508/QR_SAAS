@@ -42,7 +42,7 @@ export default function ResetForm() {
       <AuthShell title="Link not valid" subtitle="This page needs a reset link from your email.">
         <Link
           href="/forgot"
-          className="block text-center bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-2.5 text-sm font-medium"
+          className="block text-center bg-brand-600 hover:bg-brand-700 text-white rounded-lg py-2.5 text-sm font-medium"
         >
           Request a new link
         </Link>
@@ -62,7 +62,7 @@ export default function ResetForm() {
         </div>
         <button
           onClick={() => router.push("/login")}
-          className="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-2.5 text-sm font-medium"
+          className="w-full bg-brand-600 hover:bg-brand-700 text-white rounded-lg py-2.5 text-sm font-medium"
         >
           Go to sign in
         </button>
@@ -89,7 +89,7 @@ export default function ResetForm() {
             required
             minLength={8}
             autoComplete="new-password"
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
           <p className="text-xs text-gray-400 mt-1">At least 8 characters.</p>
         </div>
@@ -104,13 +104,13 @@ export default function ResetForm() {
             required
             minLength={8}
             autoComplete="new-password"
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2"
+          className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2"
         >
           {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           Update password

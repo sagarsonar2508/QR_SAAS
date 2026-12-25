@@ -91,7 +91,7 @@ export default function PlanCards({
         name: "QRVeda",
         description: `${tierKey} plan (${period})`,
         prefill: { email, name },
-        theme: { color: "#4f46e5" },
+        theme: { color: "#161613" },
         handler: async (resp: Record<string, string>) => {
           const v = await fetch("/api/billing/verify", {
             method: "POST",
@@ -134,11 +134,11 @@ export default function PlanCards({
             onClick={() => setPeriod(p)}
             className={`text-sm font-medium rounded-lg px-4 py-2 border ${
               period === p
-                ? "bg-indigo-600 text-white border-indigo-600"
+                ? "bg-brand-600 text-white border-brand-600"
                 : "border-gray-300 text-gray-600 hover:bg-gray-50"
             }`}
           >
-            {p === "monthly" ? "Monthly" : "Annual (2 months free)"}
+            {p === "monthly" ? "Monthly" : "Yearly (costs less)"}
           </button>
         ))}
       </div>
@@ -158,7 +158,7 @@ export default function PlanCards({
             <div
               key={t.key}
               className={`bg-white rounded-xl border p-5 flex flex-col ${
-                isCurrent ? "border-indigo-500 ring-1 ring-indigo-500" : "border-gray-200"
+                isCurrent ? "border-brand-500 ring-1 ring-brand-500" : "border-gray-200"
               }`}
             >
               <p className="font-semibold text-gray-900">{t.name}</p>
@@ -174,12 +174,12 @@ export default function PlanCards({
               <ul className="mt-4 space-y-2 flex-1">
                 {t.features.map((f) => (
                   <li key={f} className="flex items-start gap-2 text-sm text-gray-600">
-                    <Check className="w-4 h-4 text-indigo-500 mt-0.5 shrink-0" /> {f}
+                    <Check className="w-4 h-4 text-brand-500 mt-0.5 shrink-0" /> {f}
                   </li>
                 ))}
               </ul>
               {isCurrent ? (
-                <span className="mt-4 text-center text-sm font-medium text-indigo-600 border border-indigo-200 bg-indigo-50 rounded-lg py-2">
+                <span className="mt-4 text-center text-sm font-medium text-brand-600 border border-brand-200 bg-brand-50 rounded-lg py-2">
                   Current plan
                 </span>
               ) : isFree ? (
@@ -193,7 +193,7 @@ export default function PlanCards({
                   title={
                     configured ? undefined : "Payments not configured yet (pilot mode)"
                   }
-                  className="mt-4 inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-lg py-2 text-sm font-medium"
+                  className="mt-4 inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white rounded-lg py-2 text-sm font-medium"
                 >
                   {busy === t.key && <Loader2 className="w-4 h-4 animate-spin" />}
                   Upgrade

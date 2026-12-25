@@ -40,6 +40,7 @@ export const POLICIES = {
   reset: { limit: 10, windowSec: 3600, message: "Too many attempts. Try again later." },
   verifyResend: { limit: 5, windowSec: 3600, message: "Too many verification emails requested. Try again later." },
   write: { limit: 60, windowSec: 60, message: "You're going too fast. Please slow down." },
+  upload: { limit: 30, windowSec: 3600, message: "Too many uploads. Please try again later." },
   feedback: { limit: 15, windowSec: 3600, message: "Too many submissions. Please try again later." },
   billing: { limit: 20, windowSec: 300, message: "Too many billing requests. Try again shortly." },
 } satisfies Record<string, Policy>;

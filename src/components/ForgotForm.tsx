@@ -30,7 +30,7 @@ export default function ForgotForm() {
     return (
       <AuthShell
         title="Check your inbox"
-        footer={<Link href="/login" className="text-indigo-600 font-medium">Back to sign in</Link>}
+        footer={<Link href="/login" className="text-brand-600 font-medium">Back to sign in</Link>}
       >
         <div className="flex gap-3 rounded-xl bg-emerald-50 border border-emerald-100 px-4 py-3.5">
           <MailCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
@@ -51,7 +51,7 @@ export default function ForgotForm() {
     <AuthShell
       title="Forgot your password?"
       subtitle="We'll email you a link to set a new one."
-      footer={<Link href="/login" className="text-indigo-600 font-medium">Back to sign in</Link>}
+      footer={<Link href="/login" className="text-brand-600 font-medium">Back to sign in</Link>}
     >
       <form onSubmit={onSubmit} className="space-y-4">
         {error && (
@@ -69,13 +69,13 @@ export default function ForgotForm() {
             type="email"
             required
             autoComplete="email"
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2"
+          className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2"
         >
           {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           Send reset link

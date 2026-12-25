@@ -14,7 +14,7 @@ export default function DocsIndexPage() {
   return (
     <main className="max-w-6xl mx-auto px-4 py-12">
       <div className="max-w-2xl mb-10">
-        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-600 bg-indigo-50 rounded-full px-3 py-1 mb-3">
+        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-600 bg-brand-50 rounded-full px-3 py-1 mb-3">
           <BookOpen className="w-3.5 h-3.5" /> Documentation
         </p>
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-2">
@@ -40,11 +40,11 @@ export default function DocsIndexPage() {
                   <Link
                     key={d.slug}
                     href={`/docs/${d.slug}`}
-                    className="group bg-white rounded-2xl border border-gray-200 p-5 hover:border-indigo-300 hover:shadow-md hover:shadow-gray-200/60 transition-all"
+                    className="group bg-white rounded-2xl border border-gray-200 p-5 hover:border-brand-300 transition-all"
                   >
                     <p className="font-semibold text-gray-900 flex items-center justify-between gap-2">
                       {d.title}
-                      <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+                      <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-brand-500 group-hover:translate-x-0.5 transition-all shrink-0" />
                     </p>
                     <p className="text-sm text-gray-500 mt-1.5 leading-6">
                       {d.description}

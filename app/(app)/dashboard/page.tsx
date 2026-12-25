@@ -1,28 +1,31 @@
 import Link from "next/link";
 import { QrCode, ScanLine, CalendarDays, TrendingUp, Plus } from "lucide-react";
-import { getSessionUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { dashboardStats } from "@/lib/stats";
+import FirstCode from "@/components/qr/FirstCode";
 import Chart from "@/components/Chart";
 import TypeIcon from "@/components/qr/TypeIcon";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const user = (await getSessionUser())!;
+  const user = await requireUser();
   const stats = await dashboardStats(user.id);
+
+  if (stats.totalQrs === 0) return <FirstCode name={user.name.split(" ")[0]} />;
 
   const cards = [
     {
       label: "Total QR Codes",
       value: stats.totalQrs,
       icon: QrCode,
-      chip: "bg-indigo-50 text-indigo-600",
+      chip: "bg-brand-50 text-brand-600",
     },
     {
       label: "Total Scans",
       value: stats.totalScans,
       icon: ScanLine,
-      chip: "bg-violet-50 text-violet-600",
+      chip: "bg-brand-50 text-brand-600",
     },
     {
       label: "Scans Today",
@@ -60,8 +63,8 @@ export default async function DashboardPage() {
         data: stats.daily.map((d) => d.count),
         smooth: true,
         symbol: "none",
-        lineStyle: { color: "#4f46e5", width: 2.5 },
-        areaStyle: { color: "rgba(79,70,229,0.08)" },
+        lineStyle: { color: "#161613", width: 2.5 },
+        areaStyle: { color: "rgba(255,212,0,0.25)" },
       },
     ],
   };
@@ -85,7 +88,7 @@ export default async function DashboardPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-            Welcome back, {user.name.split(" ")[0]} 👋
+            Welcome back, {user.name.split(" ")[0]}
           </h1>
           <p className="text-sm text-gray-500 mt-0.5">
             {new Date().toLocaleDateString("en-IN", {
@@ -98,7 +101,7 @@ export default async function DashboardPage() {
         </div>
         <Link
           href="/qrcodes/new"
-          className="hidden sm:inline-flex items-center gap-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-semibold rounded-xl px-4 py-2 shadow-sm shadow-indigo-500/30"
+          className="hidden sm:inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl px-4 py-2"
         >
           <Plus className="w-4 h-4" /> New QR Code
         </Link>
@@ -108,7 +111,7 @@ export default async function DashboardPage() {
         {cards.map((c) => (
           <div
             key={c.label}
-            className="bg-white rounded-2xl border border-gray-200 p-5 hover:shadow-md hover:shadow-gray-200/60 hover:-translate-y-0.5 transition-all"
+            className="bg-white rounded-2xl border border-gray-200 p-5 transition-all"
           >
             <div className="flex items-center gap-2">
               <span className={`rounded-lg p-1.5 ${c.chip}`}>
@@ -152,7 +155,7 @@ export default async function DashboardPage() {
           {stats.topQrs.length === 0 && (
             <p className="text-sm text-gray-400">
               No QR codes yet —{" "}
-              <Link href="/qrcodes/new" className="text-indigo-600">
+              <Link href="/qrcodes/new" className="text-brand-600">
                 create your first one
               </Link>
             </p>
@@ -165,7 +168,7 @@ export default async function DashboardPage() {
                   className="flex items-center justify-between py-2.5 hover:bg-gray-50 rounded-lg px-2 -mx-2"
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
-                    <span className="bg-indigo-50 text-indigo-600 rounded-lg p-1.5">
+                    <span className="bg-brand-50 text-brand-600 rounded-lg p-1.5">
                       <TypeIcon type={q.type} className="w-4 h-4" />
                     </span>
                     <span className="text-sm font-medium text-gray-800 truncate">

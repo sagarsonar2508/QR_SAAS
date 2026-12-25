@@ -5,7 +5,9 @@ node_modules/
 .env*
 !.env.example
 .pgdata/
-uploads/
+# Leading slash matters: a bare "uploads/" also hid app/api/uploads from git,
+# so the upload endpoint never reached production.
+/uploads/
 # drizzle/ holds hand-written SQL migrations that must deploy with the code.
 # Only drizzle-kit's generated bookkeeping is ignored.
 drizzle/meta/

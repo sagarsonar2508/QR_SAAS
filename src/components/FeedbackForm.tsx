@@ -53,7 +53,7 @@ export default function FeedbackForm({
         {googleReviewUrl && (
           <a
             href={googleReviewUrl}
-            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-5 py-3 text-sm font-semibold"
+            className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl px-5 py-3 text-sm font-semibold"
           >
             Leave us a Google review <ExternalLink className="w-4 h-4" />
           </a>
@@ -96,7 +96,7 @@ export default function FeedbackForm({
         rows={3}
         maxLength={1000}
         placeholder="Tell us more (optional)"
-        className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
       />
 
       {error && <p className="text-sm text-red-600 mt-2 text-center">{error}</p>}
@@ -104,7 +104,7 @@ export default function FeedbackForm({
       <button
         onClick={submit}
         disabled={busy}
-        className="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2"
+        className="w-full mt-4 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2"
       >
         {busy && <Loader2 className="w-4 h-4 animate-spin" />}
         Submit feedback

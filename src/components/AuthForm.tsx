@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { QrCode, Loader2 } from "lucide-react";
+import Logo from "@/components/site/Logo";
+import { Loader2 } from "lucide-react";
 import { safeNextPath } from "@/lib/next-path";
 
 export default function AuthForm({
@@ -56,10 +57,7 @@ export default function AuthForm({
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2 mb-8">
-          <span className="bg-indigo-600 text-white rounded-lg p-1.5">
-            <QrCode className="w-5 h-5" />
-          </span>
-          <span className="text-xl font-bold text-gray-900">QRVeda</span>
+          <Logo />
         </Link>
 
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
@@ -87,7 +85,7 @@ export default function AuthForm({
                 <input
                   name="name"
                   required
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                   placeholder="Your name"
                 />
               </div>
@@ -100,7 +98,7 @@ export default function AuthForm({
                 name="email"
                 type="email"
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 placeholder="you@business.com"
               />
             </div>
@@ -112,7 +110,7 @@ export default function AuthForm({
                 {mode === "login" && (
                   <Link
                     href="/forgot"
-                    className="text-xs text-indigo-600 hover:text-indigo-800"
+                    className="text-xs text-brand-600 hover:text-brand-800"
                   >
                     Forgot password?
                   </Link>
@@ -124,13 +122,13 @@ export default function AuthForm({
                 required
                 minLength={8}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 placeholder="At least 8 characters"
               />
             </div>
             <button
               disabled={loading}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2"
+              className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {mode === "login" ? "Log in" : "Create account"}
@@ -176,14 +174,14 @@ export default function AuthForm({
           {mode === "login" ? (
             <>
               New here?{" "}
-              <Link href={withNext("/signup")} className="text-indigo-600 font-medium">
+              <Link href={withNext("/signup")} className="text-brand-600 font-medium">
                 Create an account
               </Link>
             </>
           ) : (
             <>
               Already have an account?{" "}
-              <Link href={withNext("/login")} className="text-indigo-600 font-medium">
+              <Link href={withNext("/login")} className="text-brand-600 font-medium">
                 Log in
               </Link>
             </>

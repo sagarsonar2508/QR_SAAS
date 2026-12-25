@@ -39,7 +39,7 @@ export default function UserFilters() {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search name or email"
           aria-label="Search users"
-          className="pl-9 pr-3 py-2 w-64 max-w-full text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          className="pl-9 pr-3 py-2 w-64 max-w-full text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
         />
       </div>
 
@@ -47,7 +47,7 @@ export default function UserFilters() {
         value={params.get("plan") ?? ""}
         onChange={(e) => apply({ plan: e.target.value })}
         aria-label="Filter by plan"
-        className="text-sm border border-gray-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className="text-sm border border-gray-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
       >
         {PLANS.map((p) => (
           <option key={p} value={p}>

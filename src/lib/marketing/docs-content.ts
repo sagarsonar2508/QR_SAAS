@@ -140,12 +140,27 @@ export const DOCS: DocPage[] = [
     blocks: [
       {
         t: "p",
-        text: "QRVeda ships **11 QR types**. Nine are dynamic (editable, tracked) and two are static (WiFi, Contact Card). Here's what each one does and when to reach for it.",
+        text: "QRVeda has **14 QR types**. Eleven are editable and count scans. Three are fixed: UPI, WiFi and Contact Card.",
       },
       { t: "h2", text: "Website" },
       {
         t: "p",
         text: "The workhorse. Opens any URL — your site, a Google Form, an Instagram profile, a catalogue. **Fields:** the URL. **Use it for:** almost everything that has a web address. Combined with [Smart redirects](/docs/smart-redirects) it can point somewhere different by time of day or device.",
+      },
+      { t: "h2", text: "Links page" },
+      {
+        t: "p",
+        text: "A simple page we host for you, with your name, hours and big buttons: menu, WhatsApp, phone, directions, booking, reviews and two of your own. **Fields:** a business name and at least one button. **Use it for:** any business without a website, or one sign that has to do several jobs.",
+      },
+      { t: "h2", text: "App download" },
+      {
+        t: "p",
+        text: "iPhones open the App Store and Android phones open Google Play. **Fields:** either store link, or both, plus an optional link for computers.",
+      },
+      { t: "h2", text: "Map location" },
+      {
+        t: "p",
+        text: "Opens your place in Google Maps, ready for directions. **Fields:** an address, or a Google Maps link.",
       },
       { t: "h2", text: "WhatsApp" },
       {
@@ -204,6 +219,37 @@ export const DOCS: DocPage[] = [
     ],
   },
   // ────────────────────────────────────────────────────────────────
+  {
+    slug: "many-codes",
+    title: "Many codes: spreadsheets, labels and printing",
+    description:
+      "Make hundreds of QR codes from a spreadsheet, group them with labels, print them as stickers or signs, and download codes and scans.",
+    group: "Creating QR codes",
+    blocks: [
+      { t: "h2", text: "Make codes from a spreadsheet" },
+      {
+        t: "ol",
+        items: [
+          "Put names in one column and links in the next. A third column can hold a label.",
+          "Copy the cells, open **QR Codes**, then **Make many from a spreadsheet**, and paste. You can also open a CSV file.",
+          "Check the preview and press the button. Up to 500 codes at a time, within your plan's limit.",
+        ],
+      },
+      { t: "p", text: "Rows without a working link are listed and left out. Every code made this way is a website code, so you can change its link later." },
+      { t: "h2", text: "Labels" },
+      { t: "p", text: "A label groups codes by client, branch or print job. Set it when you make the codes, or on a code's own page. On the list, press a label to see only that group. You can then print it, download it or get its scan report." },
+      { t: "h2", text: "Print signs and stickers" },
+      { t: "p", text: "Open a code and press **Print a sign**. Choose the words, colour and size: a poster, a counter sign, a table card or 12 stickers on a page. Your browser prints it or saves it as a PDF. Print one copy first and scan it." },
+      { t: "h2", text: "Downloads" },
+      {
+        t: "ul",
+        items: [
+          "**Codes (ZIP):** every code as an SVG, with a list of names, short links and file names that a print shop can merge from.",
+          "**Scans (CSV):** one row per scan with the time, type of phone, city and country. It opens in Excel and Google Sheets. The newest 50,000 scans are included.",
+        ],
+      },
+    ],
+  },
   {
     slug: "design-and-branding",
     title: "Design & branding your QR codes",
@@ -390,7 +436,7 @@ export const DOCS: DocPage[] = [
       },
       {
         t: "warn",
-        text: "Static QR codes (WiFi, Contact Card) are scanned entirely offline and produce no analytics — the scan never touches a server. If tracking matters, use a dynamic type.",
+        text: "Static QR codes (UPI, WiFi, Contact Card) never pass through our server, so they produce no analytics. If tracking matters, use a dynamic type.",
       },
     ],
   },
@@ -510,7 +556,7 @@ export const DOCS: DocPage[] = [
       { t: "h2", text: "Upgrading" },
       {
         t: "p",
-        text: "Go to **Billing**, pick a plan and pay. In India you can pay by UPI Autopay, card or netbanking (processed by Razorpay); everywhere else, payment is handled by PayPal and prices are shown in US dollars. Monthly and annual billing are available — annual saves roughly two months. Your new quota applies immediately.",
+        text: "Go to **Billing**, pick a plan and pay. In India you can pay by UPI Autopay, card or netbanking (processed by Razorpay); everywhere else, payment is handled by PayPal and prices are shown in US dollars. Monthly and annual billing are available — paying yearly costs less than twelve monthly payments. Your new quota applies immediately.",
       },
       { t: "h2", text: "Cancelling & downgrading" },
       {
@@ -564,7 +610,7 @@ export const DOCS: DocPage[] = [
       },
       {
         q: "Do the QR codes work without internet?",
-        a: "Static types (WiFi, Contact Card) work fully offline. Dynamic types need the scanner to have a connection, since a redirect happens — that's what makes them editable and trackable.",
+        a: "Static types (WiFi, Contact Card) work fully offline, and a UPI code needs only the payment app. Dynamic types need the scanner to have a connection, since a redirect happens — that's what makes them editable and trackable.",
       },
       {
         q: "What analytics do I get?",

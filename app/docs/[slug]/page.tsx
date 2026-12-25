@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { DOCS, DOC_GROUPS, docBySlug } from "@/lib/marketing/docs-content";
 import { plainText } from "@/lib/marketing/blocks";
 import Prose from "@/components/marketing/Prose";
-import { appUrl } from "@/lib/qr-image";
+import { siteUrl } from "@/lib/site";
 
 export function generateStaticParams() {
   return DOCS.map((d) => ({ slug: d.slug }));
@@ -23,7 +23,7 @@ export async function generateMetadata({
     title: doc.title,
     description: doc.description,
     alternates: { canonical: `/docs/${doc.slug}` },
-    openGraph: {
+    openGraph: { images: ["/opengraph-image"],
       title: doc.title,
       description: doc.description,
       type: "article",
@@ -44,7 +44,7 @@ export default async function DocPage({
   const idx = DOCS.findIndex((d) => d.slug === slug);
   const prev = DOCS[idx - 1];
   const next = DOCS[idx + 1];
-  const base = appUrl();
+  const base = siteUrl();
 
   const jsonLd: Record<string, unknown>[] = [
     {
@@ -106,7 +106,7 @@ export default async function DocPage({
                           href={`/docs/${d.slug}`}
                           className={`block text-sm rounded-lg px-2.5 py-1.5 leading-5 ${
                             d.slug === slug
-                              ? "bg-indigo-50 text-indigo-700 font-medium"
+                              ? "bg-brand-50 text-brand-700 font-medium"
                               : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                           }`}
                         >
@@ -129,7 +129,7 @@ export default async function DocPage({
           >
             <ArrowLeft className="w-4 h-4" /> All docs
           </Link>
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600 mb-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-600 mb-2">
             {doc.group}
           </p>
           <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-3">
@@ -165,12 +165,12 @@ export default async function DocPage({
             {prev ? (
               <Link
                 href={`/docs/${prev.slug}`}
-                className="group rounded-xl border border-gray-200 p-4 hover:border-indigo-300 transition-colors"
+                className="group rounded-xl border border-gray-200 p-4 hover:border-brand-300 transition-colors"
               >
                 <span className="text-xs text-gray-400 flex items-center gap-1">
                   <ArrowLeft className="w-3 h-3" /> Previous
                 </span>
-                <span className="text-sm font-medium text-gray-900 group-hover:text-indigo-600">
+                <span className="text-sm font-medium text-gray-900 group-hover:text-brand-600">
                   {prev.title}
                 </span>
               </Link>
@@ -180,12 +180,12 @@ export default async function DocPage({
             {next && (
               <Link
                 href={`/docs/${next.slug}`}
-                className="group rounded-xl border border-gray-200 p-4 hover:border-indigo-300 transition-colors text-right"
+                className="group rounded-xl border border-gray-200 p-4 hover:border-brand-300 transition-colors text-right"
               >
                 <span className="text-xs text-gray-400 flex items-center gap-1 justify-end">
                   Next <ArrowRight className="w-3 h-3" />
                 </span>
-                <span className="text-sm font-medium text-gray-900 group-hover:text-indigo-600">
+                <span className="text-sm font-medium text-gray-900 group-hover:text-brand-600">
                   {next.title}
                 </span>
               </Link>
@@ -193,16 +193,16 @@ export default async function DocPage({
           </div>
 
           {/* CTA */}
-          <div className="mt-8 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 p-6 text-center">
+          <div className="mt-8 rounded-2xl bg-brand-600 p-6 text-center">
             <p className="text-white font-semibold mb-1">
               Ready to try it yourself?
             </p>
-            <p className="text-indigo-100 text-sm mb-4">
+            <p className="text-brand-100 text-sm mb-4">
               Create your first dynamic QR code free — no credit card needed.
             </p>
             <Link
               href="/signup"
-              className="inline-block bg-white text-indigo-700 font-semibold text-sm rounded-xl px-5 py-2.5 hover:bg-indigo-50"
+              className="inline-block bg-white text-brand-700 font-semibold text-sm rounded-xl px-5 py-2.5 hover:bg-brand-50"
             >
               Start free
             </Link>

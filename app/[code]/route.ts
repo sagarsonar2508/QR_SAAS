@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { eq } from "drizzle-orm";
 import { UAParser } from "ua-parser-js";
 import { db, qrCodes } from "@/db";
+import { appUrl } from "@/lib/qr-image";
 import { logScan } from "@/lib/scan-logger";
 import { resolveDestination, type DeviceKey } from "@/lib/redirect-rules";
 
@@ -17,7 +18,7 @@ function statusPage(
 <body style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f9fafb">
 <div style="text-align:center;padding:2rem"><h1 style="font-size:1.25rem;color:#111827;margin:0 0 .5rem">${heading}</h1>
 <p style="color:#6b7280;margin:0 0 1.5rem">${body}</p>
-<a href="/" style="color:#4f46e5;text-decoration:none;font-weight:500">Go to QRVeda &rarr;</a></div></body></html>`,
+<a href="/" style="color:#161613;font-weight:600">Go to QRVeda</a></div></body></html>`,
     { status, headers: { "Content-Type": "text/html; charset=utf-8" } }
   );
 }
@@ -91,8 +92,10 @@ export async function GET(
     deviceCandidates: deviceCandidates(req.headers.get("user-agent") ?? ""),
   });
 
+  // Our own pages (feedback form, uploaded menus) are stored as paths. Resolve
+  // them against appUrl(), never req.url: behind nginx req.url is localhost.
   const dest = resolved.startsWith("/")
-    ? new URL(resolved, req.url).toString()
+    ? new URL(resolved, appUrl()).toString()
     : resolved;
 
   return NextResponse.redirect(dest, 302);

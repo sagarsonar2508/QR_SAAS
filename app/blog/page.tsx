@@ -23,7 +23,7 @@ export default function BlogIndexPage() {
   return (
     <main className="max-w-6xl mx-auto px-4 py-12">
       <div className="max-w-2xl mb-10">
-        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-600 bg-indigo-50 rounded-full px-3 py-1 mb-3">
+        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-600 bg-brand-50 rounded-full px-3 py-1 mb-3">
           <Newspaper className="w-3.5 h-3.5" /> Blog
         </p>
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-2">
@@ -38,10 +38,10 @@ export default function BlogIndexPage() {
       {/* Featured latest post */}
       <Link
         href={`/blog/${latest.slug}`}
-        className="group block rounded-2xl border border-gray-200 p-7 mb-8 bg-gradient-to-br from-indigo-50/60 to-white hover:border-indigo-300 hover:shadow-md hover:shadow-gray-200/60 transition-all"
+        className="group block rounded-2xl border border-gray-200 p-7 mb-8 bg-brand-50 hover:border-brand-300 transition-all"
       >
         <div className="flex items-center gap-3 text-xs text-gray-500 mb-3">
-          <span className="bg-indigo-600 text-white font-semibold rounded-full px-2.5 py-0.5">
+          <span className="bg-brand-600 text-white font-semibold rounded-full px-2.5 py-0.5">
             {latest.tag}
           </span>
           <span>{fmtDate(latest.date)}</span>
@@ -49,7 +49,7 @@ export default function BlogIndexPage() {
             <Clock className="w-3.5 h-3.5" /> {latest.readMinutes} min read
           </span>
         </div>
-        <h2 className="text-2xl font-bold text-gray-900 tracking-tight group-hover:text-indigo-700 transition-colors mb-2">
+        <h2 className="text-2xl font-bold text-gray-900 tracking-tight group-hover:text-brand-700 transition-colors mb-2">
           {latest.title}
         </h2>
         <p className="text-gray-600 leading-7 max-w-3xl">{latest.excerpt}</p>
@@ -60,15 +60,15 @@ export default function BlogIndexPage() {
           <Link
             key={p.slug}
             href={`/blog/${p.slug}`}
-            className="group flex flex-col rounded-2xl border border-gray-200 p-5 hover:border-indigo-300 hover:shadow-md hover:shadow-gray-200/60 hover:-translate-y-0.5 transition-all"
+            className="group flex flex-col rounded-2xl border border-gray-200 p-5 hover:border-brand-300 transition-all"
           >
             <div className="flex items-center gap-2.5 text-xs text-gray-500 mb-2.5">
-              <span className="bg-indigo-50 text-indigo-700 font-semibold rounded-full px-2.5 py-0.5">
+              <span className="bg-brand-50 text-brand-700 font-semibold rounded-full px-2.5 py-0.5">
                 {p.tag}
               </span>
               <span>{fmtDate(p.date)}</span>
             </div>
-            <h2 className="font-bold text-gray-900 leading-snug group-hover:text-indigo-700 transition-colors mb-2">
+            <h2 className="font-bold text-gray-900 leading-snug group-hover:text-brand-700 transition-colors mb-2">
               {p.title}
             </h2>
             <p className="text-sm text-gray-500 leading-6 flex-1">{p.excerpt}</p>

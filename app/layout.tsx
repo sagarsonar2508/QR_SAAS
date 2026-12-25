@@ -1,51 +1,25 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
 
-const SITE_URL = process.env.APP_URL ?? "http://localhost:3003";
+const TITLE = "QRVeda: QR codes you can change after printing";
+const DESCRIPTION =
+  "Make a QR code free, with no account. Need to change the link after you print it? Make it editable. No trial, no scan limits, and codes keep working if you cancel.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "QRVeda — Dynamic QR codes you can change anytime",
-    template: "%s | QRVeda",
-  },
-  description:
-    "Create dynamic QR codes for your business — change the destination anytime without reprinting. Scan analytics, smart redirects by time & device, WhatsApp, UPI, menus and more.",
-  keywords: [
-    "dynamic QR code",
-    "QR code generator",
-    "QR code with logo",
-    "QR code analytics",
-    "restaurant menu QR code",
-    "UPI QR code",
-    "WhatsApp QR code",
-    "editable QR code",
-  ],
+  metadataBase: new URL(siteUrl()),
+  title: { default: TITLE, template: "%s | QRVeda" },
+  description: DESCRIPTION,
   applicationName: "QRVeda",
-  openGraph: {
-    type: "website",
-    siteName: "QRVeda",
-    title: "QRVeda — Dynamic QR codes you can change anytime",
-    description:
-      "Create dynamic QR codes for your business — change the destination anytime without reprinting. Scan analytics, smart redirects, WhatsApp, UPI, menus and more.",
-    url: SITE_URL,
-    locale: "en_IN",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "QRVeda — Dynamic QR codes you can change anytime",
-    description:
-      "Dynamic QR codes with scan analytics, smart redirects by time & device, WhatsApp, UPI and more.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
-  },
+  openGraph: { type: "website", siteName: "QRVeda", title: TITLE, description: DESCRIPTION, url: "/" },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
 };
+
+export const viewport: Viewport = { themeColor: "#ffd400" };
 
 export default function RootLayout({
   children,
@@ -54,7 +28,7 @@ export default function RootLayout({
     // Browser extensions (grammar checkers etc.) inject attributes into <html>
     // before React hydrates; suppress that one-level mismatch warning.
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} antialiased`}>{children}</body>
+      <body className={`${archivo.variable} antialiased`}>{children}</body>
     </html>
   );
 }

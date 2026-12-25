@@ -34,7 +34,7 @@ export function Inline({ text }: { text: string }) {
             <Link
               key={i}
               href={link[2]}
-              className="text-indigo-600 hover:text-indigo-800 underline decoration-indigo-200 underline-offset-2"
+              className="text-brand-600 hover:text-brand-800 underline decoration-brand-200 underline-offset-2"
             >
               {link[1]}
             </Link>
@@ -81,7 +81,7 @@ export default function Prose({ blocks }: { blocks: Block[] }) {
               <ul key={i} className="space-y-2 pl-1">
                 {b.items.map((item, j) => (
                   <li key={j} className="flex gap-2.5 text-[15px] leading-7 text-gray-600">
-                    <span className="mt-[13px] w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0" />
+                    <span className="mt-[13px] w-1.5 h-1.5 rounded-full bg-brand-400 shrink-0" />
                     <span>
                       <Inline text={item} />
                     </span>
@@ -94,7 +94,7 @@ export default function Prose({ blocks }: { blocks: Block[] }) {
               <ol key={i} className="space-y-2 pl-1">
                 {b.items.map((item, j) => (
                   <li key={j} className="flex gap-3 text-[15px] leading-7 text-gray-600">
-                    <span className="mt-1 w-6 h-6 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold flex items-center justify-center shrink-0">
+                    <span className="mt-1 w-6 h-6 rounded-full bg-brand-50 text-brand-600 text-xs font-bold flex items-center justify-center shrink-0">
                       {j + 1}
                     </span>
                     <span>
@@ -108,10 +108,10 @@ export default function Prose({ blocks }: { blocks: Block[] }) {
             return (
               <div
                 key={i}
-                className="flex gap-3 rounded-xl bg-indigo-50/70 border border-indigo-100 px-4 py-3.5"
+                className="flex gap-3 rounded-xl bg-brand-50/70 border border-brand-100 px-4 py-3.5"
               >
-                <Lightbulb className="w-4 h-4 text-indigo-500 mt-1 shrink-0" />
-                <p className="text-sm leading-6 text-indigo-900">
+                <Lightbulb className="w-4 h-4 text-brand-500 mt-1 shrink-0" />
+                <p className="text-sm leading-6 text-brand-900">
                   <Inline text={b.text} />
                 </p>
               </div>

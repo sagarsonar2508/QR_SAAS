@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
-import { ArrowLeft, Download, Sparkles, Star } from "lucide-react";
+import { ArrowLeft, Download, Printer, Sparkles, Star } from "lucide-react";
 import { db, feedback, qrCodes } from "@/db";
-import { getSessionUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { qrStats } from "@/lib/stats";
 import { QR_TYPES } from "@/lib/qr-types";
 import { appUrl } from "@/lib/qr-image";
@@ -19,7 +19,7 @@ export default async function QrDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const user = (await getSessionUser())!;
+  const user = await requireUser();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
 
@@ -67,8 +67,8 @@ export default async function QrDetailPage({
         data: stats.daily.map((d) => d.count),
         smooth: true,
         symbol: "none",
-        lineStyle: { color: "#4f46e5", width: 2.5 },
-        areaStyle: { color: "rgba(79,70,229,0.08)" },
+        lineStyle: { color: "#161613", width: 2.5 },
+        areaStyle: { color: "rgba(255,212,0,0.25)" },
       },
     ],
   };
@@ -92,7 +92,7 @@ export default async function QrDetailPage({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2.5">
-            <span className="bg-indigo-50 text-indigo-600 rounded-lg p-2">
+            <span className="bg-brand-50 text-brand-600 rounded-lg p-2">
               <TypeIcon type={qr.type} className="w-5 h-5" />
             </span>
             {qr.name}
@@ -103,7 +103,7 @@ export default async function QrDetailPage({
             )}
             {qr.redirectRules && (
               <span
-                className="inline-flex items-center gap-1 bg-violet-50 text-violet-700 text-xs font-medium rounded px-2 py-1"
+                className="inline-flex items-center gap-1 bg-brand-50 text-brand-700 text-xs font-medium rounded px-2 py-1"
                 title="Schedule / device rules decide where scans go"
               >
                 <Sparkles className="w-3 h-3" /> smart redirects
@@ -136,12 +136,18 @@ export default async function QrDetailPage({
             alt={qr.name}
             className="w-48 h-48 mx-auto rounded-lg border border-gray-100"
           />
-          <div className="grid grid-cols-2 gap-2 mt-4">
+          <Link
+            href={`/print/codes?id=${qr.id}`}
+            className="mt-4 flex items-center justify-center gap-2 bg-ink px-4 py-3 font-semibold text-white hover:bg-black"
+          >
+            <Printer className="h-4 w-4" /> Print a sign
+          </Link>
+          <div className="grid grid-cols-2 gap-2 mt-2">
             {downloads.map((d) => (
               <a
                 key={d.label}
                 href={d.href}
-                className="inline-flex items-center justify-center gap-1.5 border border-gray-300 hover:border-indigo-400 hover:text-indigo-600 text-gray-700 rounded-lg px-2 py-1.5 text-xs font-medium"
+                className="inline-flex items-center justify-center gap-1.5 border border-gray-300 hover:border-brand-400 hover:text-brand-600 text-gray-700 rounded-lg px-2 py-1.5 text-xs font-medium"
               >
                 <Download className="w-3.5 h-3.5" /> {d.label}
               </a>
@@ -150,9 +156,9 @@ export default async function QrDetailPage({
           {qr.isDynamic && qr.destination && (
             <p className="text-xs text-gray-400 mt-4 break-all">
               {qr.redirectRules ? "Default destination: " : "Currently points to: "}
-              <span className="text-gray-600">{qr.destination}</span>
+              <span className="text-gray-600">{qr.destination.startsWith("/") ? `${appUrl()}${qr.destination}` : qr.destination}</span>
               {qr.redirectRules && (
-                <span className="block mt-1 text-violet-500">
+                <span className="block mt-1 text-brand-500">
                   Smart rules can send each scan somewhere else — see below.
                 </span>
               )}
@@ -199,6 +205,7 @@ export default async function QrDetailPage({
           active: qr.active,
           isDynamic: qr.isDynamic,
           shape: qr.shape,
+          label: qr.label,
           redirectRules: qr.redirectRules ?? null,
         }}
       />
@@ -258,7 +265,12 @@ export default async function QrDetailPage({
 
       {qr.isDynamic && stats.recent.length > 0 && (
         <div className="bg-white rounded-2xl border border-gray-200 p-5">
-          <h2 className="text-sm font-semibold text-gray-900 mb-3">Recent scans</h2>
+          <div className="mb-3 flex items-center justify-between gap-4">
+            <h2 className="text-sm font-semibold text-gray-900">Recent scans</h2>
+            <a href={`/api/scans/export?id=${qr.id}`} className="text-sm font-semibold underline underline-offset-4">
+              Download all as CSV
+            </a>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

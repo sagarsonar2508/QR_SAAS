@@ -11,6 +11,9 @@ import {
   Contact,
   Star,
   QrCode,
+  LayoutList,
+  MapPin,
+  Smartphone,
 } from "lucide-react";
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -25,6 +28,9 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   wifi: Wifi,
   vcard: Contact,
   feedback: Star,
+  page: LayoutList,
+  app: Smartphone,
+  location: MapPin,
 };
 
 export default function TypeIcon({

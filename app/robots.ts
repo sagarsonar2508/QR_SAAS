@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { appUrl } from "@/lib/qr-image";
+import { siteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,19 +7,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // Private app surface + redirect/utility endpoints.
-        disallow: [
-          "/api/",
-          "/dashboard",
-          "/qrcodes",
-          "/restaurant",
-          "/billing",
-          "/print/",
-          "/files/",
-          "/f/",
-        ],
+        disallow: ["/api/", "/dashboard", "/qrcodes", "/restaurant", "/billing", "/admin", "/print/", "/files/", "/f/", "/p/"],
       },
     ],
-    sitemap: `${appUrl()}/sitemap.xml`,
+    sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }

@@ -56,7 +56,7 @@ export default function VerifyEmail({ signedIn }: { signedIn: boolean }) {
         </div>
         <Link
           href={signedIn ? "/dashboard" : "/login"}
-          className="block text-center bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-2.5 text-sm font-medium"
+          className="block text-center bg-brand-600 hover:bg-brand-700 text-white rounded-lg py-2.5 text-sm font-medium"
         >
           {signedIn ? "Go to dashboard" : "Sign in"}
         </Link>
@@ -68,7 +68,7 @@ export default function VerifyEmail({ signedIn }: { signedIn: boolean }) {
     <AuthShell
       title="Couldn't confirm this link"
       footer={
-        <Link href={signedIn ? "/dashboard" : "/login"} className="text-indigo-600 font-medium">
+        <Link href={signedIn ? "/dashboard" : "/login"} className="text-brand-600 font-medium">
           {signedIn ? "Back to dashboard" : "Back to sign in"}
         </Link>
       }

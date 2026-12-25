@@ -38,7 +38,7 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
             <li key={d.slug}>
               <Link
                 href={`/${d.slug}`}
-                className="text-indigo-600 hover:text-indigo-800"
+                className="text-brand-600 hover:text-brand-800"
               >
                 {d.title}
               </Link>

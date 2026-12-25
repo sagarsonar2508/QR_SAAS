@@ -1,56 +1,29 @@
 import type { MetadataRoute } from "next";
 import { DOCS } from "@/lib/marketing/docs-content";
 import { POSTS } from "@/lib/marketing/blog-content";
+import { TOOLS } from "@/lib/marketing/tools-content";
+import { USES } from "@/lib/marketing/uses-content";
 import { LEGAL_DOCS } from "@/lib/legal/content";
-import { appUrl } from "@/lib/qr-image";
+import { siteUrl } from "@/lib/site";
 
+/** Only pages worth finding in search. A date is given only where we know it:
+ *  stamping every page with the build time teaches Google to ignore the field. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = appUrl();
-  const now = new Date();
-
+  const at = (path: string, date?: string) => ({
+    url: `${siteUrl()}${path}`,
+    ...(date ? { lastModified: date } : {}),
+  });
   return [
-    { url: base, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    {
-      url: `${base}/docs`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    ...DOCS.map((d) => ({
-      url: `${base}/docs/${d.slug}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
-    {
-      url: `${base}/blog`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    ...POSTS.map((p) => ({
-      url: `${base}/blog/${p.slug}`,
-      lastModified: new Date(`${p.date}T00:00:00Z`),
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
-    {
-      url: `${base}/signup`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.5,
-    },
-    {
-      url: `${base}/login`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    ...LEGAL_DOCS.map((d) => ({
-      url: `${base}/${d.slug}`,
-      lastModified: now,
-      changeFrequency: "yearly" as const,
-      priority: 0.3,
-    })),
+    at(""),
+    at("/pricing"),
+    at("/tools"),
+    ...TOOLS.map((t) => at(`/tools/${t.slug}`, t.updated)),
+    at("/uses"),
+    ...USES.map((u) => at(`/uses/${u.slug}`, u.updated)),
+    at("/blog"),
+    ...POSTS.map((p) => at(`/blog/${p.slug}`, p.date)),
+    at("/docs"),
+    ...DOCS.map((d) => at(`/docs/${d.slug}`)),
+    ...LEGAL_DOCS.map((d) => at(`/${d.slug}`)),
   ];
 }

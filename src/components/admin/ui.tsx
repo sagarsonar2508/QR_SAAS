@@ -55,10 +55,10 @@ export function Stat({
   tone?: "indigo" | "emerald" | "amber" | "violet" | "rose" | "slate";
 }) {
   const tones: Record<string, string> = {
-    indigo: "bg-indigo-50 text-indigo-600",
+    indigo: "bg-brand-50 text-brand-600",
     emerald: "bg-emerald-50 text-emerald-600",
     amber: "bg-amber-50 text-amber-600",
-    violet: "bg-violet-50 text-violet-600",
+    violet: "bg-brand-50 text-brand-600",
     rose: "bg-rose-50 text-rose-600",
     slate: "bg-gray-100 text-gray-600",
   };
@@ -117,7 +117,7 @@ export function Pill({
     emerald: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
     amber: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
     rose: "bg-rose-50 text-rose-700 ring-1 ring-rose-200",
-    indigo: "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200",
+    indigo: "bg-brand-50 text-brand-700 ring-1 ring-brand-200",
   };
   return (
     <span

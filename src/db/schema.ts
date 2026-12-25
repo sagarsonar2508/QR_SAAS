@@ -110,6 +110,8 @@ export const qrCodes = pgTable(
     // Smart redirects: device targeting + day/time schedule (see lib/redirect-rules).
     redirectRules: jsonb("redirect_rules").$type<import("@/lib/redirect-rules").RedirectRules | null>(),
     suiteId: uuid("suite_id").references(() => suites.id, { onDelete: "set null" }),
+    // Groups codes by client, branch or print job.
+    label: text("label"),
     // Role within a suite: menu | table | feedback | review
     role: text("role"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -119,7 +121,10 @@ export const qrCodes = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [index("qr_codes_user_idx").on(t.userId)]
+  (t) => [
+    index("qr_codes_user_idx").on(t.userId),
+    index("qr_codes_user_label_idx").on(t.userId, t.label),
+  ]
 );
 
 export const scans = pgTable(
@@ -172,12 +177,19 @@ export const billingPlans = pgTable(
     tier: text("tier").notNull(),
     period: text("period").notNull(),
     currency: text("currency").notNull(),
+    // Minor units. Part of the key: a provider plan holds one fixed price.
+    amount: integer("amount").notNull().default(0),
     providerPlanId: text("provider_plan_id").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.provider, t.tier, t.period, t.currency] })]
+  (t) => [
+    primaryKey({
+      name: "billing_plans_provider_tier_period_currency_amount_pk",
+      columns: [t.provider, t.tier, t.period, t.currency, t.amount],
+    }),
+  ]
 );
 
 // Maps our users onto the provider's own customer records. Needed for hosted

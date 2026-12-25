@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ImagePlus, Loader2, UploadCloud, X } from "lucide-react";
+import { ArrowLeft, ImagePlus, Loader2, X } from "lucide-react";
 import {
   QR_TYPES,
   buildStaticContent,
@@ -14,6 +15,9 @@ import {
   renderHalftoneQrSvg,
   renderQrSvg,
 } from "@/lib/qr-render";
+import { clearDraft, readDraft, saveDraft } from "@/lib/qr-draft";
+import { uploadFile as sendFile } from "@/lib/upload-client";
+import FileField from "./FileField";
 import TypeIcon from "./TypeIcon";
 import SmartRedirects, {
   draftFromRules,
@@ -28,9 +32,28 @@ const EC_LEVELS = [
   { value: "H", label: "H — max (use with logos/print)" },
 ];
 
-export default function NewQrWizard({ appUrl }: { appUrl: string }) {
+const asDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error("Could not read that picture."));
+    reader.readAsDataURL(file);
+  });
+
+export default function NewQrWizard({
+  appUrl,
+  initialType,
+  useDraft = false,
+}: {
+  appUrl: string;
+  initialType?: string;
+  /** Pick up the code this person started on the public maker. */
+  useDraft?: boolean;
+}) {
   const router = useRouter();
-  const [type, setType] = useState<string | null>(null);
+  const [type, setType] = useState<string | null>(
+    initialType && Object.hasOwn(QR_TYPES, initialType) ? initialType : null
+  );
   const [name, setName] = useState("");
   const [payload, setPayload] = useState<Record<string, string>>({});
   const [fgColor, setFgColor] = useState("#111827");
@@ -45,10 +68,21 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
   const [rules, setRules] = useState<DraftRules>(() => draftFromRules(null));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
 
   const def = type ? QR_TYPES[type] : null;
+
+  // localStorage only exists in the browser, so this can't be initial state.
+  useEffect(() => {
+    if (!useDraft) return;
+    const draft = readDraft();
+    if (!draft || !Object.hasOwn(QR_TYPES, draft.type)) return;
+    setType(draft.type);
+    setName(draft.name);
+    setPayload(draft.payload);
+    if (draft.shape) setShape(draft.shape);
+    if (draft.fgColor) setFgColor(draft.fgColor);
+  }, [useDraft]);
 
   // Live preview: dynamic QRs encode the (future) short URL, so a placeholder
   // code is representative; static QRs encode real payload content.
@@ -83,64 +117,32 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
     }
   }, [previewContent, fgColor, bgColor, ecLevel, shape, logoDataUrl, blendDataUrl]);
 
-  async function uploadFile(field: FieldDef, file: File) {
-    setUploading(true);
-    setError(null);
-    const form = new FormData();
-    form.append("file", file);
-    const res = await fetch("/api/uploads", { method: "POST", body: form });
-    const data = await res.json().catch(() => ({}));
-    setUploading(false);
-    if (!res.ok) {
-      setError(data.error ?? "Upload failed");
-      return;
-    }
-    setPayload((p) => ({ ...p, [field.key]: data.url }));
-  }
-
   async function uploadBlendImage(file: File) {
     setBlendUploading(true);
     setError(null);
-    const form = new FormData();
-    form.append("file", file);
-    const res = await fetch("/api/uploads", { method: "POST", body: form });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
+    try {
+      setBlendUrl(await sendFile(file));
+      // Inlined as a data URL because the preview SVG can't load outside files.
+      setBlendDataUrl(await asDataUrl(file));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
       setBlendUploading(false);
-      setError(data.error ?? "Photo upload failed");
-      return;
     }
-    setBlendUrl(data.url);
-    const blob = await fetch(data.url).then((r) => r.blob());
-    const reader = new FileReader();
-    reader.onload = () => {
-      setBlendDataUrl(reader.result as string);
-      setBlendUploading(false);
-    };
-    reader.readAsDataURL(blob);
   }
 
   async function uploadLogo(file: File) {
     setLogoUploading(true);
     setError(null);
-    const form = new FormData();
-    form.append("file", file);
-    const res = await fetch("/api/uploads", { method: "POST", body: form });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
+    try {
+      setLogoUrl(await sendFile(file));
+      // Inlined as a data URL because the preview SVG can't load outside files.
+      setLogoDataUrl(await asDataUrl(file));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
       setLogoUploading(false);
-      setError(data.error ?? "Logo upload failed");
-      return;
     }
-    setLogoUrl(data.url);
-    // Inline as data URL for the client-side SVG preview.
-    const blob = await fetch(data.url).then((r) => r.blob());
-    const reader = new FileReader();
-    reader.onload = () => {
-      setLogoDataUrl(reader.result as string);
-      setLogoUploading(false);
-    };
-    reader.readAsDataURL(blob);
   }
 
   async function onCreate() {
@@ -151,7 +153,7 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         type,
-        name,
+        name: name.trim() || `${def!.label} code`,
         payload,
         fgColor,
         bgColor,
@@ -166,8 +168,13 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
     if (!res.ok) {
       setError(data.error ?? "Something went wrong");
       setSaving(false);
+      // They have to leave this page to confirm their email or upgrade.
+      if (type && (data.needsVerification || data.upgrade)) {
+        saveDraft({ type, name, payload, shape, fgColor });
+      }
       return;
     }
+    clearDraft();
     router.push(`/qrcodes/${data.id}`);
   }
 
@@ -184,9 +191,9 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
                 setType(key);
                 setPayload(key === "wifi" ? { encryption: "WPA" } : {});
               }}
-              className="bg-white rounded-2xl border border-gray-200 hover:border-indigo-400 hover:shadow-sm p-4 text-left transition-all"
+              className="bg-white rounded-2xl border border-gray-200 hover:border-brand-400 hover:shadow-sm p-4 text-left transition-all"
             >
-              <span className="inline-flex bg-indigo-50 text-indigo-600 rounded-lg p-2 mb-2">
+              <span className="inline-flex bg-brand-50 text-brand-600 rounded-lg p-2 mb-2">
                 <TypeIcon type={key} className="w-5 h-5" />
               </span>
               <p className="font-semibold text-gray-900 text-sm flex items-center gap-2">
@@ -201,9 +208,12 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
             </button>
           ))}
         </div>
-        <p className="text-xs text-gray-400 mt-4">
-          Static QR codes (WiFi, Contact Card) encode data directly — they work
-          offline but can&apos;t be edited after printing and don&apos;t track scans.
+        <p className="mt-6">
+          <Link href="/qrcodes/bulk" className="font-semibold underline underline-offset-4">Make many at once from a spreadsheet</Link>
+        </p>
+        <p className="text-xs text-gray-600 mt-4">
+          Static QR codes (UPI, WiFi, Contact Card) hold the details in the code itself. They
+          work without our server but can&apos;t be edited after printing and don&apos;t track scans.
           All other types are dynamic: change the destination anytime.
         </p>
       </div>
@@ -219,7 +229,7 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
         <ArrowLeft className="w-4 h-4" /> All types
       </button>
       <h1 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2.5">
-        <span className="bg-indigo-50 text-indigo-600 rounded-lg p-2">
+        <span className="bg-brand-50 text-brand-600 rounded-lg p-2">
           <TypeIcon type={type} className="w-5 h-5" />
         </span>
         New {def!.label} QR code
@@ -235,13 +245,13 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              QR name (only you see this)
+              Name (optional, only you see this)
             </label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={`e.g. ${def!.label} — front counter`}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
 
@@ -259,7 +269,7 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
                   }
                   rows={3}
                   placeholder={field.placeholder}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               ) : field.input === "select" ? (
                 <select
@@ -267,7 +277,7 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
                   onChange={(e) =>
                     setPayload((p) => ({ ...p, [field.key]: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                 >
                   {field.options?.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -276,27 +286,12 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
                   ))}
                 </select>
               ) : field.input === "file" ? (
-                <label className="flex items-center gap-3 border border-dashed border-gray-300 rounded-lg px-4 py-3 cursor-pointer hover:border-indigo-400">
-                  {uploading ? (
-                    <Loader2 className="w-5 h-5 text-indigo-500 animate-spin" />
-                  ) : (
-                    <UploadCloud className="w-5 h-5 text-gray-400" />
-                  )}
-                  <span className="text-sm text-gray-600 truncate">
-                    {payload[field.key]
-                      ? `Uploaded ✓ (${payload[field.key].split("/").pop()})`
-                      : "Click to upload (max 10 MB)"}
-                  </span>
-                  <input
-                    type="file"
-                    accept={field.accept}
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) uploadFile(field, f);
-                    }}
-                  />
-                </label>
+                <FileField
+                  value={payload[field.key]}
+                  accept={field.accept}
+                  onUploaded={(url) => setPayload((p) => ({ ...p, [field.key]: url }))}
+                  onError={setError}
+                />
               ) : (
                 <input
                   type={field.input}
@@ -305,20 +300,21 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
                     setPayload((p) => ({ ...p, [field.key]: e.target.value }))
                   }
                   placeholder={field.placeholder}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               )}
+              {field.hint && <p className="mt-1 text-xs text-gray-600">{field.hint}</p>}
             </div>
           ))}
 
-          {!def!.isStatic && type !== "feedback" && (
+          {!def!.isStatic && type !== "feedback" && type !== "app" && (
             <SmartRedirects value={rules} onChange={setRules} />
           )}
 
           <div className="pt-2">
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Photo QR{" "}
-              <span className="ml-1 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-[10px] font-bold rounded-full px-2 py-0.5 align-middle">
+              <span className="ml-1 bg-brand-600 text-white text-[10px] font-bold rounded-full px-2 py-0.5 align-middle">
                 NEW
               </span>
             </label>
@@ -348,9 +344,9 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
                 </button>
               </div>
             ) : (
-              <label className="flex items-center gap-3 border border-dashed border-gray-300 rounded-lg px-4 py-3 cursor-pointer hover:border-indigo-400">
+              <label className="flex items-center gap-3 border border-dashed border-gray-300 rounded-lg px-4 py-3 cursor-pointer hover:border-brand-400">
                 {blendUploading ? (
-                  <Loader2 className="w-5 h-5 text-indigo-500 animate-spin" />
+                  <Loader2 className="w-5 h-5 text-brand-500 animate-spin" />
                 ) : (
                   <ImagePlus className="w-5 h-5 text-gray-400" />
                 )}
@@ -387,7 +383,7 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
                   className={`text-sm font-medium rounded-lg px-3 py-2 border transition-colors ${
                     shape === s
                       ? "bg-gray-900 text-white border-gray-900"
-                      : "bg-gray-50 border-gray-200 text-gray-700 hover:border-indigo-300"
+                      : "bg-gray-50 border-gray-200 text-gray-700 hover:border-brand-300"
                   }`}
                 >
                   {SHAPE_LABELS[s]}
@@ -424,9 +420,9 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
                 </button>
               </div>
             ) : (
-              <label className="flex items-center gap-3 border border-dashed border-gray-300 rounded-lg px-4 py-3 cursor-pointer hover:border-indigo-400">
+              <label className="flex items-center gap-3 border border-dashed border-gray-300 rounded-lg px-4 py-3 cursor-pointer hover:border-brand-400">
                 {logoUploading ? (
-                  <Loader2 className="w-5 h-5 text-indigo-500 animate-spin" />
+                  <Loader2 className="w-5 h-5 text-brand-500 animate-spin" />
                 ) : (
                   <ImagePlus className="w-5 h-5 text-gray-400" />
                 )}
@@ -493,8 +489,8 @@ export default function NewQrWizard({ appUrl }: { appUrl: string }) {
 
           <button
             onClick={onCreate}
-            disabled={saving || uploading || !name.trim()}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2 mt-2"
+            disabled={saving}
+            className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2 mt-2"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             Create QR code

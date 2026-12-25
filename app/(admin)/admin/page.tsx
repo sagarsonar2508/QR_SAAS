@@ -237,7 +237,7 @@ export default async function AdminOverviewPage() {
           <p className="text-[11px] text-gray-400 mt-3">
             Revenue is converted to INR at estimated rates (reviewed{" "}
             {RATES_REVIEWED}); exact MRR today is {formatInr(s.revenue.mrrInr)}. See{" "}
-            <Link href="/admin/revenue" className="text-indigo-600 hover:underline">
+            <Link href="/admin/revenue" className="text-brand-600 hover:underline">
               Revenue
             </Link>{" "}
             for the per-currency breakdown.

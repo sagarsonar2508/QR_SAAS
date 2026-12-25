@@ -1,4 +1,6 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { and, eq, gt } from "drizzle-orm";
@@ -29,7 +31,8 @@ export async function createSession(userId: string) {
   });
 }
 
-export async function getSessionUser(): Promise<User | null> {
+/** Cached per request, so a layout and its page share one lookup. */
+export const getSessionUser = cache(async (): Promise<User | null> => {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -40,6 +43,15 @@ export async function getSessionUser(): Promise<User | null> {
     .where(and(eq(sessions.token, token), gt(sessions.expiresAt, new Date())))
     .limit(1);
   return rows[0]?.user ?? null;
+});
+
+/** The signed-in user, or a redirect to the login page. Every page under (app)
+ *  needs this itself: Next renders a page alongside its layout, so the layout's
+ *  redirect does not stop the page from running without a user. */
+export async function requireUser(): Promise<User> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+  return user;
 }
 
 export async function destroySession() {

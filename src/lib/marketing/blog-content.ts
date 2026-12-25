@@ -15,6 +15,67 @@ export type BlogPost = {
 export const POSTS: BlogPost[] = [
   // ────────────────────────────────────────────────────────────────
   {
+    slug: "do-qr-codes-expire",
+    title: "Do QR codes expire? What to check before you print",
+    excerpt:
+      "The square itself never expires. What stops working is the link inside it, often when a free trial ends. Here is how to tell which kind you have, and five checks to do before printing.",
+    date: "2026-12-25",
+    readMinutes: 4,
+    tag: "Basics",
+    blocks: [
+      {
+        t: "p",
+        text: "A QR code is just a drawing of some text, so the drawing can't expire. But the **link inside it** can stop working, and then the printed code is useless. That usually happens for one reason: the code was made with a tool that sends every scan through its own server, and the tool has switched it off.",
+      },
+      { t: "h2", text: "Two kinds of QR code" },
+      {
+        t: "table",
+        headers: ["", "Fixed (static)", "Editable (dynamic)"],
+        rows: [
+          ["What is inside", "Your own link or details", "A short link owned by the tool you used"],
+          ["Change it after printing", "No", "Yes"],
+          ["Count scans", "No", "Yes"],
+          ["Can the tool switch it off?", "No", "Yes, if it wants to"],
+        ],
+      },
+      {
+        t: "p",
+        text: "Neither kind is better. If the link will never change, use a fixed code. If the thing you are printing will outlive the web page, use an editable one, and choose the tool carefully.",
+      },
+      { t: "h2", text: "How to tell which kind you have" },
+      {
+        t: "p",
+        text: "Point your phone's camera at the code and read the address before you open it. If it shows **your own website**, the code is fixed. If it shows a short address you don't recognise, it is editable, and it depends on that company.",
+      },
+      { t: "h2", text: "Five checks before you print" },
+      {
+        t: "ol",
+        items: [
+          "**Scan it and read the address.** Is it yours or theirs?",
+          "**Look for the word “trial”.** If the account is a trial, find out what happens to your codes on the last day.",
+          "**Read what happens when you cancel.** Look for a clear sentence that says existing codes keep working.",
+          "**Look for a scan limit.** Some free plans stop a code after a set number of scans.",
+          "**Print one copy first** and scan it in the place where it will hang.",
+        ],
+      },
+      { t: "h2", text: "What to do if your code has already stopped" },
+      {
+        t: "p",
+        text: "If it is an editable code, only the company that made it can bring it back, which usually means paying them. If you can afford to reprint, make the new one with your own link inside or with a tool whose cancellation rules you have read. A sticker over the old code is cheaper than a new sign.",
+      },
+      { t: "h2", text: "How QRVeda works" },
+      {
+        t: "p",
+        text: "Codes from our [free makers](/tools) are fixed. They hold your own link and don't pass through us. [Editable codes](/pricing) do pass through us. They have no trial period and no scan limit, and if you stop paying they keep working and you can still change the link. You just can't add more than the free plan allows.",
+      },
+      {
+        t: "warn",
+        text: "Any editable code, including ours, depends on the company behind it staying online. For something that must work for twenty years, such as an engraved plaque, use a fixed code with a web address you own.",
+      },
+    ],
+  },
+  // ────────────────────────────────────────────────────────────────
+  {
     slug: "qr-codes-for-restaurants",
     title: "QR codes for restaurants: menus, tables, feedback and reviews",
     excerpt:

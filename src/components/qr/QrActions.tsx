@@ -6,6 +6,7 @@ import { Loader2, Pause, Play, Save, Trash2 } from "lucide-react";
 import { QR_TYPES, type FieldDef } from "@/lib/qr-types";
 import { MODULE_SHAPES, SHAPE_LABELS, type ModuleShape } from "@/lib/qr-render";
 import type { RedirectRules } from "@/lib/redirect-rules";
+import FileField from "./FileField";
 import SmartRedirects, {
   draftFromRules,
   rulesFromDraft,
@@ -20,14 +21,16 @@ type QrLite = {
   active: boolean;
   isDynamic: boolean;
   shape: string;
+  label: string | null;
   redirectRules: RedirectRules | null;
 };
 
 export default function QrActions({ qr }: { qr: QrLite }) {
   const router = useRouter();
   const def = QR_TYPES[qr.type];
-  const smartEligible = qr.isDynamic && qr.type !== "feedback";
+  const smartEligible = qr.isDynamic && qr.type !== "feedback" && qr.type !== "app";
   const [name, setName] = useState(qr.name);
+  const [label, setLabel] = useState(qr.label ?? "");
   const [shape, setShape] = useState(qr.shape);
   const [payload, setPayload] = useState<Record<string, string>>(qr.payload);
   const [rules, setRules] = useState<DraftRules>(() => draftFromRules(qr.redirectRules));
@@ -55,6 +58,7 @@ export default function QrActions({ qr }: { qr: QrLite }) {
     try {
       await patch({
         name,
+        label,
         payload,
         shape,
         ...(smartEligible ? { redirectRules: rulesFromDraft(rules) } : {}),
@@ -94,12 +98,12 @@ export default function QrActions({ qr }: { qr: QrLite }) {
 
   function renderField(field: FieldDef) {
     if (field.input === "file") {
-      // Re-uploading files is handled from the create flow for now.
       return (
-        <input
-          value={payload[field.key] ?? ""}
-          onChange={(e) => setPayload((p) => ({ ...p, [field.key]: e.target.value }))}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        <FileField
+          value={payload[field.key]}
+          accept={field.accept}
+          onUploaded={(url) => setPayload((p) => ({ ...p, [field.key]: url }))}
+          onError={setError}
         />
       );
     }
@@ -109,7 +113,7 @@ export default function QrActions({ qr }: { qr: QrLite }) {
           value={payload[field.key] ?? ""}
           rows={3}
           onChange={(e) => setPayload((p) => ({ ...p, [field.key]: e.target.value }))}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       );
     }
@@ -118,7 +122,7 @@ export default function QrActions({ qr }: { qr: QrLite }) {
         <select
           value={payload[field.key] ?? field.options?.[0]?.value}
           onChange={(e) => setPayload((p) => ({ ...p, [field.key]: e.target.value }))}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
         >
           {field.options?.map((o) => (
             <option key={o.value} value={o.value}>
@@ -133,7 +137,7 @@ export default function QrActions({ qr }: { qr: QrLite }) {
         type={field.input}
         value={payload[field.key] ?? ""}
         onChange={(e) => setPayload((p) => ({ ...p, [field.key]: e.target.value }))}
-        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
       />
     );
   }
@@ -182,13 +186,24 @@ export default function QrActions({ qr }: { qr: QrLite }) {
         </div>
       )}
 
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid sm:grid-cols-3 gap-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">QR name</label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+        </div>
+        <div>
+          <label htmlFor="code-label" className="block text-sm font-medium text-gray-700 mb-1">Label</label>
+          <input
+            id="code-label"
+            value={label}
+            maxLength={40}
+            placeholder="A client, branch or job"
+            onChange={(e) => setLabel(e.target.value)}
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
         <div>
@@ -196,7 +211,7 @@ export default function QrActions({ qr }: { qr: QrLite }) {
           <select
             value={shape}
             onChange={(e) => setShape(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
             {MODULE_SHAPES.map((s) => (
               <option key={s} value={s}>
@@ -214,6 +229,7 @@ export default function QrActions({ qr }: { qr: QrLite }) {
             {field.required && <span className="text-red-500"> *</span>}
           </label>
           {renderField(field)}
+          {field.hint && <p className="mt-1 text-xs text-gray-600">{field.hint}</p>}
         </div>
       ))}
 
@@ -228,7 +244,7 @@ export default function QrActions({ qr }: { qr: QrLite }) {
       <button
         onClick={onSave}
         disabled={saving}
-        className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-lg px-4 py-2 text-sm font-medium"
+        className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white rounded-lg px-4 py-2 text-sm font-medium"
       >
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
         {saved ? "Saved ✓" : "Save changes"}

@@ -24,7 +24,7 @@ export const DEFAULT_CURRENCY: Currency = "USD";
  *  support today has 100 minor units; a zero-decimal one (JPY) would need
  *  formatMoney and the provider adapters revisited.
  *
- *  These are priced per market, NOT FX-converted: ₹299 and $9 are both "the
+ *  These are priced per market, NOT FX-converted: ₹149 and $5 are both "the
  *  entry plan", they are not the same amount of money. Set the non-INR numbers
  *  deliberately before going live — they're a pricing decision, not a lookup.
  *
@@ -41,57 +41,56 @@ export const TIERS: Record<
 > = {
   free: {
     name: "Free",
-    tagline: "Try it out",
+    tagline: "For trying it out",
     qrLimit: 3,
     prices: {
       INR: { monthly: 0, yearly: 0 },
       USD: { monthly: 0, yearly: 0 },
     },
-    features: ["3 dynamic QR codes", "Scan analytics", "All QR types", "PNG & SVG export"],
+    features: ["3 editable QR codes", "Unlimited scans", "Scan reports", "PNG and SVG downloads"],
   },
   starter: {
     name: "Starter",
-    tagline: "Freelancers & single shops",
+    tagline: "For one shop or side business",
     qrLimit: 25,
     prices: {
-      INR: { monthly: 29900, yearly: 249900 },
-      USD: { monthly: 900, yearly: 7500 },
+      INR: { monthly: 14900, yearly: 99900 },
+      USD: { monthly: 500, yearly: 3900 },
     },
     features: [
-      "25 dynamic QR codes",
-      "Full scan analytics",
-      "All QR types incl. UPI",
-      "Priority email support",
+      "25 editable QR codes",
+      "Unlimited scans",
+      "Scan reports by day, device and city",
+      "No QRVeda line on your pages",
+      "Email support, answered first",
     ],
   },
   business: {
     name: "Business",
-    tagline: "Restaurants & retailers",
+    tagline: "For restaurants and busy stores",
     qrLimit: 100,
     prices: {
-      INR: { monthly: 69900, yearly: 599900 },
-      USD: { monthly: 1900, yearly: 15900 },
+      INR: { monthly: 39900, yearly: 299900 },
+      USD: { monthly: 1200, yearly: 9900 },
     },
     features: [
-      "100 dynamic QR codes",
-      "Restaurant suite",
-      "Feedback & review funnel",
-      "Print-ready table sheets",
+      "100 editable QR codes",
+      "Enough for a code on every table or product",
+      "Everything in Starter",
     ],
   },
   agency: {
     name: "Agency",
-    tagline: "Agencies & print shops",
+    tagline: "For agencies and print shops",
     qrLimit: 1000,
     prices: {
-      INR: { monthly: 299900, yearly: 2499900 },
-      USD: { monthly: 7900, yearly: 65900 },
+      INR: { monthly: 149900, yearly: 1199900 },
+      USD: { monthly: 3900, yearly: 34900 },
     },
     features: [
-      "1,000 dynamic QR codes",
+      "1,000 editable QR codes",
+      "A label for each client, with its own scan report",
       "Everything in Business",
-      "White-label (coming soon)",
-      "Priority support",
     ],
   },
 };
@@ -117,6 +116,12 @@ export function qrLimitFor(plan: string): number {
 
 export function priceFor(tier: Tier, currency: Currency, period: Period): number {
   return TIERS[tier].prices[currency][period];
+}
+
+/** Whole-percent saving of a year paid upfront over twelve monthly payments. */
+export function yearlySaving(tier: Tier, currency: Currency): number {
+  const { monthly, yearly } = TIERS[tier].prices[currency];
+  return monthly ? Math.floor((1 - yearly / (monthly * 12)) * 100) : 0;
 }
 
 const LOCALES: Record<Currency, string> = {

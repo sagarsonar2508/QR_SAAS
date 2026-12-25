@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { ArrowLeft, Printer, Star } from "lucide-react";
 import { db, feedback, qrCodes, scans, suites } from "@/db";
-import { getSessionUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import TypeIcon from "@/components/qr/TypeIcon";
+import MenuUpdate from "@/components/restaurant/MenuUpdate";
 import DeleteSuiteButton from "@/components/restaurant/DeleteSuiteButton";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function SuiteDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const user = (await getSessionUser())!;
+  const user = await requireUser();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
 
@@ -80,13 +81,19 @@ export default async function SuiteDetailPage({
         <div className="flex items-center gap-2">
           <Link
             href={`/print/${suite.id}`}
-            className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg px-4 py-2"
+            className="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-lg px-4 py-2"
           >
             <Printer className="w-4 h-4" /> Print sticker sheet
           </Link>
           <DeleteSuiteButton suiteId={suite.id} name={suite.name} />
         </div>
       </div>
+
+      <MenuUpdate
+        suiteId={suite.id}
+        kind={suite.settings.menuKind ?? "url"}
+        url={suite.settings.menuUrl ?? ""}
+      />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl border border-gray-200 p-5">
@@ -133,7 +140,7 @@ export default async function SuiteDetailPage({
             <Link
               key={q.id}
               href={`/qrcodes/${q.id}`}
-              className="flex items-center gap-3 border border-gray-200 hover:border-indigo-300 rounded-lg p-3"
+              className="flex items-center gap-3 border border-gray-200 hover:border-brand-300 rounded-lg p-3"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

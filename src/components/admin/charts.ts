@@ -17,8 +17,8 @@
  * and a table alongside. Do not add a fifth hue: fold the tail into "Other".
  */
 
-const ACCENT = "#4f46e5"; // indigo — matches the product's accent
-const ACCENT_SOFT = "rgba(79,70,229,0.08)";
+const ACCENT = "#161613"; // indigo — matches the product's accent
+const ACCENT_SOFT = "rgba(255,212,0,0.25)";
 const GRID = "#f3f4f6";
 const AXIS = "#e5e7eb";
 const INK = "#6b7280";

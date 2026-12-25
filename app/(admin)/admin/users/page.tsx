@@ -82,7 +82,7 @@ export default async function AdminUsersPage({
                               {u.name}
                               {u.role === "admin" && (
                                 <ShieldCheck
-                                  className="w-3.5 h-3.5 text-indigo-600"
+                                  className="w-3.5 h-3.5 text-brand-600"
                                   aria-label="Admin"
                                 />
                               )}

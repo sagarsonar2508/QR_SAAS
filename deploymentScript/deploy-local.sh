@@ -136,7 +136,17 @@ echo "    Local HEAD: $(git rev-parse --short HEAD) on $(git rev-parse --abbrev-
 echo ""
 echo "==> [2/7] Building into $BUILD_DIR (this machine, not the server)"
 rm -rf "$BUILD_DIR"
-NEXT_DIST_DIR="$BUILD_DIR" npm run build
+# APP_URL is set here because sitemap.xml, robots.txt and page metadata are
+# rendered DURING the build, and this machine's .env says localhost.
+APP_URL="$HEALTH_URL" NEXT_DIST_DIR="$BUILD_DIR" npm run build
+
+# From July to December 2026 every deploy shipped a sitemap full of
+# http://localhost:3003 links and nobody noticed. Never again.
+if grep -rlE 'https?://localhost' "$BUILD_DIR"/server/app --include='*.body' --include='*.html' --include='*.rsc' --include='*.meta' 2>/dev/null | head -5 | grep .; then
+  echo ""
+  echo "ERROR: the files above contain localhost links. Nothing was uploaded."
+  exit 1
+fi
 
 # ---------------------------------------------------------------------------
 echo ""

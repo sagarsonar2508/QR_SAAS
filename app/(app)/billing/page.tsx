@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { db, subscriptions } from "@/db";
-import { getSessionUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import {
   PAID_TIERS,
   TIERS,
@@ -27,7 +27,7 @@ export default async function BillingPage({
 }: {
   searchParams: Promise<{ checkout?: string; plan?: string; period?: string }>;
 }) {
-  const user = (await getSessionUser())!;
+  const user = await requireUser();
   const { checkout, plan: requestedPlan, period: requestedPeriod } = await searchParams;
   const configured = billingConfigured();
   const quota = await checkQrQuota(user.id, user.plan, 0);

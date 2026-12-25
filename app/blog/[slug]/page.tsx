@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { POSTS, postBySlug } from "@/lib/marketing/blog-content";
 import Prose from "@/components/marketing/Prose";
-import { appUrl } from "@/lib/qr-image";
+import { siteUrl } from "@/lib/site";
 
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
@@ -19,10 +19,11 @@ export async function generateMetadata({
   const post = postBySlug(slug);
   if (!post) return {};
   return {
-    title: post.title,
+    // The site name would push the end of most titles out of the search result.
+    title: { absolute: post.title },
     description: post.excerpt,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
+    openGraph: { images: ["/opengraph-image"],
       title: post.title,
       description: post.excerpt,
       type: "article",
@@ -50,7 +51,7 @@ export default async function BlogPostPage({
   const post = postBySlug(slug);
   if (!post) notFound();
 
-  const base = appUrl();
+  const base = siteUrl();
   const others = POSTS.filter((p) => p.slug !== slug).slice(0, 3);
 
   const jsonLd = [
@@ -93,7 +94,7 @@ export default async function BlogPostPage({
       </Link>
 
       <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 mb-4">
-        <span className="bg-indigo-50 text-indigo-700 font-semibold rounded-full px-2.5 py-0.5">
+        <span className="bg-brand-50 text-brand-700 font-semibold rounded-full px-2.5 py-0.5">
           {post.tag}
         </span>
         <time dateTime={post.date}>{fmtDate(post.date)}</time>
@@ -112,17 +113,17 @@ export default async function BlogPostPage({
       <Prose blocks={post.blocks} />
 
       {/* CTA */}
-      <div className="mt-12 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 p-7 text-center">
+      <div className="mt-12 rounded-2xl bg-brand-600 p-7 text-center">
         <p className="text-white text-lg font-semibold mb-1">
           Put these ideas to work
         </p>
-        <p className="text-indigo-100 text-sm mb-4">
+        <p className="text-brand-100 text-sm mb-4">
           Create dynamic QR codes with scheduling, device targeting and scan
           analytics — free to start.
         </p>
         <Link
           href="/signup"
-          className="inline-block bg-white text-indigo-700 font-semibold text-sm rounded-xl px-5 py-2.5 hover:bg-indigo-50"
+          className="inline-block bg-white text-brand-700 font-semibold text-sm rounded-xl px-5 py-2.5 hover:bg-brand-50"
         >
           Create your first QR code
         </Link>
@@ -138,17 +139,17 @@ export default async function BlogPostPage({
             <Link
               key={p.slug}
               href={`/blog/${p.slug}`}
-              className="group flex items-center justify-between gap-4 rounded-xl border border-gray-200 p-4 hover:border-indigo-300 transition-colors"
+              className="group flex items-center justify-between gap-4 rounded-xl border border-gray-200 p-4 hover:border-brand-300 transition-colors"
             >
               <div>
-                <p className="text-sm font-semibold text-gray-900 group-hover:text-indigo-600">
+                <p className="text-sm font-semibold text-gray-900 group-hover:text-brand-600">
                   {p.title}
                 </p>
                 <p className="text-xs text-gray-400 mt-0.5">
                   {p.tag} · {p.readMinutes} min read
                 </p>
               </div>
-              <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-indigo-500 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-brand-500 shrink-0" />
             </Link>
           ))}
         </div>

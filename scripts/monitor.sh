@@ -51,8 +51,11 @@ BACKUP_MAX_AGE_HOURS="${BACKUP_MAX_AGE_HOURS:-36}"
 # alerter that fires on everything gets muted, which is worse than no alerter.
 ERROR_PATTERN='(^|[^a-zA-Z])(Error|TypeError|ReferenceError|UnhandledPromiseRejection|FATAL|ECONNREFUSED|ETIMEDOUT)'
 # Known-benign noise. `Server Reference ID` is bots POSTing junk Next.js server
-# actions — see PLAN.md; it is not an app fault and fires constantly.
-IGNORE_PATTERN='Server Reference ID|failed-to-find-server-action'
+# actions — see PLAN.md; it is not an app fault and fires constantly. The other
+# phrases are the same bots on the sibling apps: made-up action ids, junk form
+# bodies, a garbled router header. "State cookie was missing" is someone
+# reloading a finished Google sign-in.
+IGNORE_PATTERN='Server Reference ID|failed-to-find-server-action|Failed to find Server Action|Invalid Server Actions request|Failed to parse body as FormData|router state header was sent|State cookie was missing'
 
 DRY=0; TEST=0
 case "${1:-}" in --dry) DRY=1 ;; --test) TEST=1 ;; esac

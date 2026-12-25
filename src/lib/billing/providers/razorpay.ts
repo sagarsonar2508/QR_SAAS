@@ -66,7 +66,9 @@ async function ensurePlan(
         eq(billingPlans.provider, PROVIDER),
         eq(billingPlans.tier, tier),
         eq(billingPlans.period, period),
-        eq(billingPlans.currency, "INR")
+        eq(billingPlans.currency, "INR"),
+        // A changed price must mint a new plan, never reuse the old one.
+        eq(billingPlans.amount, TIERS[tier].prices.INR[period])
       )
     )
     .limit(1);
@@ -88,6 +90,7 @@ async function ensurePlan(
       tier,
       period,
       currency: "INR",
+      amount: TIERS[tier].prices.INR[period],
       providerPlanId: plan.id,
     })
     .onConflictDoNothing();

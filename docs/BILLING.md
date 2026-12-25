@@ -235,12 +235,13 @@ because the sale payload carries no `next_billing_time`.
 
 ### Repricing
 
-Products and prices are created lazily on first checkout. Because plan objects
-are cached in `billing_plans`, **changing a price in `tiers.ts` does not update
-an already-created provider price.** To reprice, either create the new price in
-the provider dashboard and update the cached row, or delete the `billing_plans`
-row so the next checkout creates a fresh one. Existing subscribers stay on the
-price they signed up at either way.
+Change the numbers in `tiers.ts` and deploy. `billing_plans` is keyed on the
+amount as well as the tier (migration `0004`), so the next checkout creates a
+provider plan at the new price. Existing subscribers stay on the price they
+signed up at.
+
+Last change: 25 Dec 2026. INR 149 / 399 / 1,499 a month and 999 / 2,999 / 11,999
+a year. USD 5 / 12 / 39 a month and 39 / 99 / 349 a year.
 
 ## Go-live checklist
 
