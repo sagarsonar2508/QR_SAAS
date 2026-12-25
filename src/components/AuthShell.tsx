@@ -15,19 +15,19 @@ export default function AuthShell({
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-mint flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2 mb-8">
           <Logo />
         </Link>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
-          <h1 className="text-xl font-semibold text-gray-900 mb-1">{title}</h1>
-          {subtitle && <p className="text-sm text-gray-500 mb-6">{subtitle}</p>}
+        <div className="card p-6 sm:p-8">
+          <h1 className="sign-type text-2xl mb-1">{title}</h1>
+          {subtitle && <p className="text-gray-600 mb-6">{subtitle}</p>}
           {children}
         </div>
 
-        {footer && <p className="text-center text-sm text-gray-500 mt-5">{footer}</p>}
+        {footer && <p className="text-center text-gray-600 mt-6">{footer}</p>}
       </div>
     </div>
   );

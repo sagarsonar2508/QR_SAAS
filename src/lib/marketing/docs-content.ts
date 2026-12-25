@@ -14,7 +14,7 @@ export const DOC_GROUPS = [
   "Getting started",
   "Creating QR codes",
   "Smart features",
-  "For restaurants",
+  "For your business",
   "Account & billing",
 ] as const;
 
@@ -34,23 +34,22 @@ export const DOCS: DocPage[] = [
       { t: "h2", text: "1. Create your account" },
       {
         t: "p",
-        text: "Sign up with your email and a password — no credit card required. Every account starts on the **Free plan**, which is enough to create and test your first QR codes before putting them on anything printed.",
+        text: "Sign up with your email and a password. No card needed. The **Free plan** gives you 3 editable codes, which is enough to try it out before you print anything.",
       },
       { t: "h2", text: "2. Create your first QR code" },
       {
         t: "ol",
         items: [
-          "Click **New QR Code** in the sidebar.",
-          "Pick a type — **Website** is the most common; see the full list in [QR types](/docs/qr-types).",
-          "Give it a name only you will see, like “Menu — front counter”. Good names matter once you have twenty codes.",
-          "Fill in the destination (for a Website QR, just the URL).",
-          "Optionally customise colours, shape and logo — see [Design & branding](/docs/design-and-branding).",
-          "Click **Create QR code**.",
+          "Press **New code**, or **Make a new code** on the home screen.",
+          "Pick what people should be able to do: open your website, see your menu, leave a Google review and so on. They are all explained in [QR types](/docs/qr-types).",
+          "Fill in the details it asks for, such as your link.",
+          "Want your own colours or logo? Open **Change how it looks**. More in [Design & branding](/docs/design-and-branding).",
+          "Press **Make my code**.",
         ],
       },
       {
         t: "tip",
-        text: "The live preview on the right updates as you type. What you see is exactly what you download.",
+        text: "The picture of your code changes as you type. What you see is what you download.",
       },
       { t: "h2", text: "3. Test it before printing" },
       {
@@ -60,20 +59,20 @@ export const DOCS: DocPage[] = [
       { t: "h2", text: "4. Download and print" },
       {
         t: "p",
-        text: "From the QR detail page you can download **PNG at 512, 1024 or 2048 pixels** and **SVG (vector)**. For anything printed, prefer SVG or the 2048px PNG — print shops can scale vectors to any size without quality loss.",
+        text: "Press **Print a sign** to print it at home. Or download a **picture**, a **large picture** for posters, or a **print shop file (SVG)**, which stays sharp at any size.",
       },
       {
         t: "ul",
         items: [
-          "**Table tents / stickers:** 3×3 cm minimum, 512px PNG is fine.",
-          "**Posters:** SVG or 2048px PNG; keep the QR at least 5×5 cm.",
+          "**Table tents / stickers:** 3×3 cm minimum. The normal picture is fine.",
+          "**Posters:** use the large picture or the SVG, and keep the QR at least 5×5 cm.",
           "**Billboards / banners:** always SVG. Rule of thumb — scanning distance ÷ 10 = minimum QR width.",
         ],
       },
       { t: "h2", text: "5. Change the destination anytime" },
       {
         t: "p",
-        text: "This is the whole point of dynamic QR codes: open the QR in your dashboard, edit the destination, hit save — and **every printed copy instantly points to the new destination**. No reprinting, ever. You can also pause a QR (scanners see a polite “paused” page) and resume it later.",
+        text: "This is the whole point of dynamic QR codes: open the QR in your dashboard, edit the destination, hit save — and **every printed copy instantly points to the new destination**. No reprinting, ever. You can also switch a code off for a while and switch it on again later.",
       },
     ],
   },
@@ -110,7 +109,7 @@ export const DOCS: DocPage[] = [
       },
       {
         t: "warn",
-        text: "Static QR codes cannot be edited after printing and don't produce scan analytics. The QRVeda editor marks them with a STATIC badge so you always know what you're creating.",
+        text: "Static QR codes cannot be edited after printing and don't produce scan analytics. We tell you on the screen before you make one.",
       },
       { t: "h2", text: "Which should you use?" },
       {
@@ -147,7 +146,7 @@ export const DOCS: DocPage[] = [
         t: "p",
         text: "The workhorse. Opens any URL — your site, a Google Form, an Instagram profile, a catalogue. **Fields:** the URL. **Use it for:** almost everything that has a web address. Combined with [Smart redirects](/docs/smart-redirects) it can point somewhere different by time of day or device.",
       },
-      { t: "h2", text: "Links page" },
+      { t: "h2", text: "Business page" },
       {
         t: "p",
         text: "A simple page we host for you, with your name, hours and big buttons: menu, WhatsApp, phone, directions, booking, reviews and two of your own. **Fields:** a business name and at least one button. **Use it for:** any business without a website, or one sign that has to do several jobs.",
@@ -157,7 +156,7 @@ export const DOCS: DocPage[] = [
         t: "p",
         text: "iPhones open the App Store and Android phones open Google Play. **Fields:** either store link, or both, plus an optional link for computers.",
       },
-      { t: "h2", text: "Map location" },
+      { t: "h2", text: "Map directions" },
       {
         t: "p",
         text: "Opens your place in Google Maps, ready for directions. **Fields:** an address, or a Google Maps link.",
@@ -165,7 +164,7 @@ export const DOCS: DocPage[] = [
       { t: "h2", text: "WhatsApp" },
       {
         t: "p",
-        text: "Opens a WhatsApp chat with your business number, optionally with a **prefilled message** like “Hi! I'd like to book a table”. **Fields:** phone number with country code, optional message. **Use it for:** order taking, enquiries, support — in India, WhatsApp converts better than any contact form.",
+        text: "Opens a WhatsApp chat with your business number, optionally with a **prefilled message** like “Hi! I'd like to book a table”. **Fields:** phone number with country code, optional message. **Use it for:** order taking, enquiries and support, anywhere your customers already use WhatsApp.",
       },
       { t: "h2", text: "Phone Call" },
       {
@@ -177,7 +176,7 @@ export const DOCS: DocPage[] = [
         t: "p",
         text: "Opens the scanner's mail app with your address, and optionally a prefilled subject and body. **Fields:** email, optional subject and message. **Use it for:** B2B enquiries, CV submissions, support.",
       },
-      { t: "h2", text: "SMS" },
+      { t: "h2", text: "Text message (SMS)" },
       {
         t: "p",
         text: "Opens the SMS composer with your number and an optional prefilled text. **Fields:** phone number, optional message. **Use it for:** keyword-based campaigns (“Text WIN to enter”) and audiences with patchy data connectivity.",
@@ -187,12 +186,12 @@ export const DOCS: DocPage[] = [
         t: "p",
         text: "Opens the scanner's UPI app (GPay, PhonePe, Paytm — whichever they use) with your **VPA and name prefilled**, and optionally a fixed amount and note. **Fields:** UPI ID, payee name, optional amount and note. **Use it for:** accepting payments at the counter, on invoices, at market stalls. The deep link uses the standard `upi://pay` format, so it works with every UPI app.",
       },
-      { t: "h2", text: "PDF / Menu" },
+      { t: "h2", text: "Menu or PDF" },
       {
         t: "p",
         text: "Upload a PDF and the QR opens it directly — no website needed. **Fields:** the PDF file (up to 10 MB). **Use it for:** restaurant menus, brochures, price lists, manuals. Because it's dynamic, uploading a new PDF updates every printed code instantly — the classic “new season's menu” move.",
       },
-      { t: "h2", text: "Image" },
+      { t: "h2", text: "Photo or poster" },
       {
         t: "p",
         text: "Same as PDF but for a single image (poster, map, certificate). **Fields:** PNG/JPG/WebP/GIF file. **Use it for:** event maps, seating charts, offer posters.",
@@ -221,23 +220,23 @@ export const DOCS: DocPage[] = [
   // ────────────────────────────────────────────────────────────────
   {
     slug: "many-codes",
-    title: "Many codes: spreadsheets, labels and printing",
+    title: "Many codes: spreadsheets, groups and printing",
     description:
-      "Make hundreds of QR codes from a spreadsheet, group them with labels, print them as stickers or signs, and download codes and scans.",
+      "Make hundreds of QR codes from a spreadsheet, put them in groups, print them as stickers or signs, and download codes and scans.",
     group: "Creating QR codes",
     blocks: [
       { t: "h2", text: "Make codes from a spreadsheet" },
       {
         t: "ol",
         items: [
-          "Put names in one column and links in the next. A third column can hold a label.",
-          "Copy the cells, open **QR Codes**, then **Make many from a spreadsheet**, and paste. You can also open a CSV file.",
+          "Put names in one column and links in the next. A third column can hold a group name.",
+          "Copy the cells, open **My codes**, then **Make many at once**, and paste. You can also open a CSV file.",
           "Check the preview and press the button. Up to 500 codes at a time, within your plan's limit.",
         ],
       },
       { t: "p", text: "Rows without a working link are listed and left out. Every code made this way is a website code, so you can change its link later." },
-      { t: "h2", text: "Labels" },
-      { t: "p", text: "A label groups codes by client, branch or print job. Set it when you make the codes, or on a code's own page. On the list, press a label to see only that group. You can then print it, download it or get its scan report." },
+      { t: "h2", text: "Groups" },
+      { t: "p", text: "Keep codes together by client, branch or print job. Give the group a name when you make the codes, or on a code's own page. On the list, press a group to see only its codes. You can then print it, download it or get its scan report." },
       { t: "h2", text: "Print signs and stickers" },
       { t: "p", text: "Open a code and press **Print a sign**. Choose the words, colour and size: a poster, a counter sign, a table card or 12 stickers on a page. Your browser prints it or saves it as a PDF. Print one copy first and scan it." },
       { t: "h2", text: "Downloads" },
@@ -254,12 +253,12 @@ export const DOCS: DocPage[] = [
     slug: "design-and-branding",
     title: "Design & branding your QR codes",
     description:
-      "Colours, module shapes, logos, Photo QR and error correction — how to make a branded QR that still scans perfectly.",
+      "Colours, module shapes, logos, and photos: how to make a branded QR that still scans perfectly.",
     group: "Creating QR codes",
     blocks: [
       {
         t: "p",
-        text: "A QR code doesn't have to be a black-and-white square. QRVeda renders every code locally with full styling control — and warns you before a design choice hurts scannability.",
+        text: "A QR code doesn't have to be a black-and-white square. You can change its colours and shape, and add a logo or a photo.",
       },
       { t: "h2", text: "Colours" },
       {
@@ -269,12 +268,12 @@ export const DOCS: DocPage[] = [
       { t: "h2", text: "Module shapes" },
       {
         t: "p",
-        text: "Six styles — **Square** (classic), **Rounded**, **Dots**, **Classy**, **Classy Rounded** and **Extra Rounded** — plus styled corner “eyes”. Shape is pure aesthetics and doesn't affect scanning; pick what matches your brand's feel.",
+        text: "Six shapes: **Square**, **Round**, **Dots**, **Leaf**, **Soft leaf** and **Extra round**. Shape is only about looks. Pick the one you like and scan it once before you print.",
       },
       { t: "h2", text: "Logo overlay" },
       {
         t: "p",
-        text: "Upload a PNG/JPG logo and it's placed in the centre with a clean background knockout. QRVeda **automatically raises error correction to level H** when a logo is present, so the code stays scannable even with the middle covered.",
+        text: "Add your logo and it sits in the middle of the code. We make the rest of the code stronger automatically, so it still scans with the middle covered.",
       },
       { t: "h2", text: "Photo QR (halftone blend)" },
       {
@@ -283,22 +282,7 @@ export const DOCS: DocPage[] = [
       },
       {
         t: "warn",
-        text: "Photo QRs are verified with a scanner before download, but always test-scan a printed proof at final size before a large run — paper, ink and lighting all matter.",
-      },
-      { t: "h2", text: "Error correction levels" },
-      {
-        t: "p",
-        text: "QR codes carry redundant data so they still scan when partially damaged or obscured. Higher levels mean denser codes but more tolerance:",
-      },
-      {
-        t: "table",
-        headers: ["Level", "Damage tolerance", "Use when"],
-        rows: [
-          ["L", "~7%", "Clean digital display, size is at a premium"],
-          ["M", "~15%", "Default — fine for most print"],
-          ["Q", "~25%", "Outdoor, laminated, likely to get scuffed"],
-          ["H", "~30%", "Logos, Photo QR, anything on rough surfaces"],
-        ],
+        text: "Always scan a printed copy at its final size before a large run. Paper, ink and light all matter.",
       },
       { t: "h2", text: "Print checklist" },
       {
@@ -307,7 +291,7 @@ export const DOCS: DocPage[] = [
           "Leave a **quiet zone** — white margin around the code at least 4 modules wide (downloads include it; don't crop it off).",
           "Minimum size 2×2 cm for arm's-length scanning; bigger for posters.",
           "Matte finishes scan better than glossy under shop lighting.",
-          "Download **SVG** for professional printing — it scales infinitely.",
+          "For a print shop, download the **print shop file (SVG)**. It stays sharp at any size.",
         ],
       },
     ],
@@ -322,7 +306,7 @@ export const DOCS: DocPage[] = [
     blocks: [
       {
         t: "p",
-        text: "By default a dynamic QR sends everyone to one destination. **Smart redirects** let a single printed code behave differently depending on **when** it's scanned and **what device** scans it. You'll find them under **Smart redirects → Advanced** when creating or editing any dynamic QR.",
+        text: "By default a dynamic QR sends everyone to one destination. **Smart redirects** let a single printed code behave differently depending on **when** it's scanned and **what device** scans it. You'll find them under **Open different links at different times** when you make or change an editable code.",
       },
       { t: "h2", text: "Day & time schedule" },
       {
@@ -348,19 +332,19 @@ export const DOCS: DocPage[] = [
       { t: "h3", text: "Timezone" },
       {
         t: "p",
-        text: "Every QR's schedule runs in a timezone you choose (auto-detected from your browser, `Asia/Kolkata` by default). Your customers' location doesn't matter — “6 PM” means 6 PM **where your business is**.",
+        text: "Every QR's schedule runs in a timezone you choose (taken from your browser). Your customers' location doesn't matter — “6 PM” means 6 PM **where your business is**.",
       },
       { t: "h2", text: "Device targeting" },
       {
         t: "p",
-        text: "Set different destinations for **Android**, **iPhone/iOS**, **Tablet/iPad** and **Desktop** scanners. Leave any of them empty to fall back to the normal destination. The classic use: one printed “Download our app” QR that sends Android phones to the Play Store and iPhones to the App Store.",
+        text: "Set different destinations for **Android**, **iPhone**, **Tablet or iPad** and **Computer**. Leave any of them empty to fall back to the normal destination. The classic use: one printed “Download our app” QR that sends Android phones to the Play Store and iPhones to the App Store.",
       },
       {
         t: "ul",
         items: [
           "iPads use the **Tablet** rule if set, otherwise the **iOS** rule.",
           "Android tablets use **Tablet**, otherwise **Android**.",
-          "Laptops and desktops (someone scanning from a webcam or opening the short link directly) use **Desktop**.",
+          "Laptops and desktops (someone scanning from a webcam or opening the short link directly) use **Computer**.",
         ],
       },
       { t: "h2", text: "Priority: which rule wins?" },
@@ -374,7 +358,7 @@ export const DOCS: DocPage[] = [
       },
       {
         t: "tip",
-        text: "Rules take effect on the very next scan — like every edit in QRVeda, nothing needs reprinting. QRs with active rules show a violet “smart” badge in your list.",
+        text: "Rules take effect on the very next scan — like every edit in QRVeda, nothing needs reprinting. Codes with rules say “Opens different links” in your list.",
       },
     ],
   },
@@ -394,10 +378,10 @@ export const DOCS: DocPage[] = [
       {
         t: "ul",
         items: [
-          "**Total QR Codes** — how many codes exist in your account (active and paused).",
-          "**Total Scans** — all-time scans across every dynamic QR.",
-          "**Scans Today** — scans since midnight, your local time.",
-          "**Top QR (30 days)** — your best performer this month; a quick health check on your most important placement.",
+          "**Your codes**: how many codes you have, including any you switched off.",
+          "**All scans**: every scan so far, across all your editable codes.",
+          "**Scans today**: scans since midnight.",
+          "**Most scanned**: the code people scanned most in the last 30 days.",
         ],
       },
       { t: "h2", text: "The 30-day scan chart" },
@@ -413,7 +397,7 @@ export const DOCS: DocPage[] = [
       { t: "h2", text: "Locations" },
       {
         t: "p",
-        text: "Country and city come from network-level geo headers supplied by the CDN/proxy in front of the app. They're accurate to the **city level, not GPS** — we never access the scanner's actual location. If you self-host or run without a CDN, location may show as “—” until geo headers are available.",
+        text: "We work out the country and city from the internet connection. That is right to the **city, not the street**. We never see where the person is standing. If the place can't be worked out, it says “Unknown”.",
       },
       { t: "h2", text: "Recent scans table" },
       {
@@ -442,49 +426,51 @@ export const DOCS: DocPage[] = [
   },
   // ────────────────────────────────────────────────────────────────
   {
-    slug: "restaurant-suite",
-    title: "Restaurant Suite",
+    slug: "business-sets",
+    title: "Set up your whole business",
     description:
-      "Set up per-table menu QRs, a feedback funnel and a Google-review QR for your restaurant in four questions — with a print-ready A4 sheet.",
-    group: "For restaurants",
+      "Make a QR code for every table, room or counter in one go, with feedback and Google review codes. Change the menu, guide or price list behind all of them at once.",
+    group: "For your business",
     blocks: [
       {
         t: "p",
-        text: "The Restaurant Suite packages everything a restaurant needs into one guided setup: per-table menu QRs, a private feedback QR and a Google-review QR — plus a print-ready sticker sheet. Four questions, about two minutes.",
+        text: "**Business** makes all the codes your place needs in one go. It works the same way for a restaurant, a hotel, a salon, a shop, a wedding, a gym or a property. Only the words change.",
       },
-      { t: "h2", text: "What the wizard asks" },
+      { t: "h2", text: "Setting it up" },
       {
         t: "ol",
         items: [
-          "**Restaurant name** — used to label everything.",
-          "**Your menu** — upload a PDF or paste a link to an existing online menu.",
-          "**Number of tables** — one QR per table is generated automatically.",
-          "**Extras** — whether to include the feedback QR and Google-review QR.",
+          "Open **Business** and pick what you run.",
+          "Type its name.",
+          "Add your menu, price list or guide. A PDF, a photo or a link all work.",
+          "Say how many tables, rooms or counters you have, or use the same code everywhere.",
+          "Choose whether you want a feedback code and a Google review code.",
         ],
       },
-      { t: "h2", text: "What you get" },
+      { t: "h2", text: "What it is good for" },
       {
-        t: "ul",
-        items: [
-          "**Per-table menu QRs** (“Table 1”, “Table 2”…) — all pointing at your menu, each tracked separately.",
-          "**Feedback QR** — a hosted star-rating page; unhappy guests tell *you*, not Google. See [Feedback & reviews](/docs/feedback-and-reviews).",
-          "**Google review QR** — straight to your review form for counters and bills.",
-          "**A4 print sheet** at `/print` — every QR laid out with labels, ready for any print shop. Print → laminate → stick.",
+        t: "table",
+        headers: ["You run", "The codes open", "A code for each"],
+        rows: [
+          ["Restaurant or café", "The menu", "Table"],
+          ["Hotel or holiday rental", "The guest guide", "Room"],
+          ["Salon, spa or clinic", "The price list", "Chair"],
+          ["Shop or market stall", "Prices or offers", "Counter"],
+          ["Wedding or event", "The schedule", "Table"],
+          ["Gym, school or class", "The timetable", "Room"],
+          ["Property for sale or rent", "The property details", "Board"],
         ],
       },
-      { t: "h2", text: "Why per-table QRs (not one QR everywhere)" },
-      {
-        t: "p",
-        text: "Because each table's code is tracked separately, your suite dashboard shows the **busiest tables** — which sections get traffic, whether window seats out-perform the back room, and whether that corner table's sticker has peeled off (zero scans for a week is a signal).",
-      },
-      { t: "h2", text: "Updating the menu" },
-      {
-        t: "p",
-        text: "Upload a new PDF (or change the URL) once — **every table's QR updates instantly**. Seasonal menu, price change, out-of-stock items: none of it requires touching the printed stickers.",
-      },
+      { t: "p", text: "You can use your own word for each place. If every item needs a different link, such as products or machines, use [many codes](/docs/many-codes) instead." },
+      { t: "h2", text: "Changing the menu or guide" },
+      { t: "p", text: "Open your business, choose the new file and you're done. **Every code shows it from the next scan**, and nothing needs reprinting." },
+      { t: "h2", text: "Why each place gets its own code" },
+      { t: "p", text: "You see which table or room scans most. A code that suddenly gets no scans may have fallen off." },
+      { t: "h2", text: "Printing" },
+      { t: "p", text: "Press **Print the codes** for a page of stickers, table cards or signs, each with its name on it. Print one page first and scan it." },
       {
         t: "tip",
-        text: "Pair the suite with [Smart redirects](/docs/smart-redirects) to serve a different menu PDF at breakfast, lunch and dinner from the same table stickers.",
+        text: "Want breakfast and dinner menus from the same table code? Open that code and set up [different links at different times](/docs/smart-redirects).",
       },
     ],
   },
@@ -494,7 +480,7 @@ export const DOCS: DocPage[] = [
     title: "Feedback & Google reviews",
     description:
       "How QRVeda's feedback funnel collects honest private ratings and grows your Google reviews — without violating Google's review-gating policy.",
-    group: "For restaurants",
+    group: "For your business",
     blocks: [
       {
         t: "p",
@@ -556,25 +542,25 @@ export const DOCS: DocPage[] = [
       { t: "h2", text: "Upgrading" },
       {
         t: "p",
-        text: "Go to **Billing**, pick a plan and pay. In India you can pay by UPI Autopay, card or netbanking (processed by Razorpay); everywhere else, payment is handled by PayPal and prices are shown in US dollars. Monthly and annual billing are available — paying yearly costs less than twelve monthly payments. Your new quota applies immediately.",
+        text: "Go to **Plan**, pick a plan and pay. Payment is handled by PayPal in US dollars. In India it is handled by Razorpay in rupees, by UPI Autopay, card or netbanking. Monthly and annual billing are available — paying yearly costs less than twelve monthly payments. Your new quota applies immediately.",
       },
       { t: "h2", text: "Cancelling & downgrading" },
       {
         t: "ul",
         items: [
-          "Cancel anytime from the Billing page — your plan stays active until the end of the period you've paid for.",
+          "Cancel anytime from the Plan page — your plan stays active until the end of the period you've paid for.",
           "After that you move to the Free plan. **No QR codes are deleted** and every code keeps redirecting; you just can't create new ones beyond the Free quota.",
           "If a renewal payment fails, we retry; if it keeps failing the subscription pauses and you drop to Free the same way.",
         ],
       },
-      { t: "h2", text: "Invoices & GST" },
+      { t: "h2", text: "Receipts" },
       {
         t: "p",
-        text: "Payment receipts are emailed by the payment provider after each charge. For GST invoices or billing questions, contact support with your registered email.",
+        text: "Payment receipts are emailed by the payment provider after each charge. For billing questions, contact support with your registered email.",
       },
       {
         t: "warn",
-        text: "Deleting a QR code is permanent: anyone scanning a printed copy will hit a dead link. If you might use it again, **pause** it instead — paused codes show a friendly “paused” page and can be resumed anytime.",
+        text: "Deleting a QR code is permanent: printed copies stop working. If you might use it again, **switch it off** instead. You can switch it on again at any time.",
       },
     ],
   },
@@ -594,7 +580,7 @@ export const DOCS: DocPage[] = [
     faqs: [
       {
         q: "Do QRVeda QR codes expire?",
-        a: "No. Dynamic QR codes keep working as long as your account exists — including on the Free plan. Paused codes show a “paused” page until you resume them.",
+        a: "No. Dynamic QR codes keep working as long as your account exists — including on the Free plan. A code you switch off can be switched on again.",
       },
       {
         q: "Is there a limit on scans?",
@@ -618,11 +604,11 @@ export const DOCS: DocPage[] = [
       },
       {
         q: "Can I put my logo or a photo in the QR?",
-        a: "Yes — upload a logo for a centred overlay (error correction is raised automatically), or use Photo QR to blend a full photo into the code pattern itself.",
+        a: "Yes — upload a logo in the middle, or blend a full photo into the code pattern itself.",
       },
       {
         q: "What file formats can I download?",
-        a: "PNG at 512 / 1024 / 2048 pixels, and SVG vector. Use SVG or 2048px PNG for professional printing.",
+        a: "A picture (PNG), a large picture for posters, and an SVG file for print shops.",
       },
       {
         q: "Is the feedback feature compliant with Google's review policy?",

@@ -34,9 +34,9 @@ export default function FileField({
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <label className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 cursor-pointer hover:border-gray-900 focus-within:ring-2 focus-within:ring-brand-500">
-        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <UploadCloud className="w-4 h-4" />}
-        {value ? "Upload a new file" : "Upload a file"}
+      <label className="btn-soft focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brand-500">
+        {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <UploadCloud className="w-5 h-5" />}
+        {value ? "Upload a new file" : "Choose a file"}
         <input
           type="file"
           accept={accept}
@@ -49,7 +49,7 @@ export default function FileField({
         />
       </label>
       {value && (
-        <a href={value} target="_blank" rel="noreferrer" className="text-sm text-gray-600 underline underline-offset-2">
+        <a href={value} target="_blank" rel="noreferrer" className="link">
           {replaced ? "New file ready. View it" : "View the current file"}
         </a>
       )}

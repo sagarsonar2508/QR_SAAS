@@ -14,11 +14,11 @@ export type ModuleShape = (typeof MODULE_SHAPES)[number];
 
 export const SHAPE_LABELS: Record<ModuleShape, string> = {
   square: "Square",
-  rounded: "Rounded",
+  rounded: "Round",
   dots: "Dots",
-  classy: "Classy",
-  "classy-rounded": "Classy R.",
-  "extra-rounded": "Extra R.",
+  classy: "Leaf",
+  "classy-rounded": "Soft leaf",
+  "extra-rounded": "Extra round",
 };
 
 type RenderOptions = {

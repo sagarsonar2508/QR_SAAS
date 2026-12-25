@@ -20,6 +20,7 @@ export const RESERVED_CODES = new Set([
   "verify",
   "forgot",
   "billing",
+  // Redirects to /sets.
   "restaurant",
   "print",
   "f",

@@ -24,12 +24,13 @@ export function GET() {
 - Editable codes: the link can be changed after printing, scans are counted, and rules can switch the link by day, time or type of phone.
 - Free plan: ${TIERS.free.qrLimit} editable codes, unlimited scans, no time limit, no card.
 - If a customer cancels, existing codes keep working and can still be edited. New codes above the free limit can't be added.
-- Links page: a hosted page with a business name and buttons (menu, WhatsApp, phone, directions, booking, reviews), for businesses without a website.
+- Business sets: one code per table, room or counter for restaurants, hotels, salons, shops, events, gyms and property, all opening one document that can be swapped at once.
+- Business page: a hosted page with a business name and buttons (menu, WhatsApp, phone, directions, booking, reviews), for businesses without a website.
 - Many codes: paste a spreadsheet to make up to 500 at once, group them with labels, print signs and stickers, download codes as SVG and scans as CSV.
 - App download codes open the App Store on iPhones and Google Play on Android.
 - UPI, WiFi and contact card codes are fixed. They can't be edited after printing and scans aren't counted.
 - Not available: custom domains, white-label, an API, or logins for clients.
-- Payment: Razorpay in India (INR), PayPal everywhere else (USD).
+- Available worldwide. Payment is by PayPal in US dollars. Customers in India pay in rupees through Razorpay.
 
 ## Prices
 

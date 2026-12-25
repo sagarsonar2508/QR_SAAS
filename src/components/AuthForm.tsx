@@ -54,24 +54,24 @@ export default function AuthForm({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-mint flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2 mb-8">
           <Logo />
         </Link>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
-          <h1 className="text-xl font-semibold text-gray-900 mb-1">
+        <div className="card p-6 sm:p-8">
+          <h1 className="sign-type text-2xl mb-1">
             {mode === "login" ? "Welcome back" : "Create your account"}
           </h1>
-          <p className="text-sm text-gray-500 mb-6">
+          <p className="text-gray-600 mb-6">
             {mode === "login"
-              ? "Log in to manage your QR codes"
-              : "Free plan — no card required"}
+              ? "Log in to see your codes"
+              : "Free. No card needed."}
           </p>
 
           {error && (
-            <div className="mb-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2">
+            <div className="mb-4 rounded-xl bg-red-50 text-red-800 px-4 py-3 font-semibold">
               {error}
             </div>
           )}
@@ -79,38 +79,38 @@ export default function AuthForm({
           <form onSubmit={onSubmit} className="space-y-4">
             {mode === "signup" && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="mb-1.5 block font-bold">
                   Name
                 </label>
                 <input
                   name="name"
                   required
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="field"
                   placeholder="Your name"
                 />
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="mb-1.5 block font-bold">
                 Email
               </label>
               <input
                 name="email"
                 type="email"
                 required
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="field"
                 placeholder="you@business.com"
               />
             </div>
             <div>
               <div className="flex items-baseline justify-between mb-1">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block font-bold">
                   Password
                 </label>
                 {mode === "login" && (
                   <Link
                     href="/forgot"
-                    className="text-xs text-brand-600 hover:text-brand-800"
+                    className="link text-sm"
                   >
                     Forgot password?
                   </Link>
@@ -122,13 +122,13 @@ export default function AuthForm({
                 required
                 minLength={8}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="field"
                 placeholder="At least 8 characters"
               />
             </div>
             <button
               disabled={loading}
-              className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2"
+              className="btn w-full"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {mode === "login" ? "Log in" : "Create account"}
@@ -144,7 +144,7 @@ export default function AuthForm({
               </div>
               <a
                 href={withNext("/api/auth/google")}
-                className="w-full border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2"
+                className="btn-soft w-full"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path
@@ -170,18 +170,18 @@ export default function AuthForm({
           )}
         </div>
 
-        <p className="text-center text-sm text-gray-500 mt-5">
+        <p className="text-center text-gray-600 mt-6">
           {mode === "login" ? (
             <>
               New here?{" "}
-              <Link href={withNext("/signup")} className="text-brand-600 font-medium">
+              <Link href={withNext("/signup")} className="link">
                 Create an account
               </Link>
             </>
           ) : (
             <>
               Already have an account?{" "}
-              <Link href={withNext("/login")} className="text-brand-600 font-medium">
+              <Link href={withNext("/login")} className="link">
                 Log in
               </Link>
             </>

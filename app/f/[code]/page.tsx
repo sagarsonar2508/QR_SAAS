@@ -37,8 +37,8 @@ export default async function FeedbackPage({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+    <div className="min-h-screen bg-mint flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md card p-6 sm:p-8">
         <FeedbackForm
           code={qr.code}
           question={qr.payload.question || "How was your experience?"}

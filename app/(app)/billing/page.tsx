@@ -59,8 +59,8 @@ export default async function BillingPage({
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Billing</h1>
-          <p className="text-sm text-gray-500">Manage your plan and subscription</p>
+          <h1 className="sign-type text-3xl">Your plan</h1>
+          <p className="mt-1 text-gray-600">Upgrade when you need more codes. Cancel any time and your codes keep working.</p>
         </div>
         <CurrencySwitcher currency={currency} options={availableCurrencies()} />
       </div>
@@ -69,9 +69,8 @@ export default async function BillingPage({
         <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
           <span>
-            Payment received — thanks! Your plan activates as soon as the payment
-            provider confirms it, usually within a few seconds. Refresh if this page
-            still shows the old plan.
+            Thank you, we have your payment. Your new plan starts in a few seconds. Refresh this page if it
+            still shows the old one.
           </span>
         </div>
       )}
@@ -89,14 +88,14 @@ export default async function BillingPage({
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="card p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <p className="text-gray-600">
             Current plan
           </p>
           <p className="text-xl font-bold text-gray-900 mt-0.5">{tier.name}</p>
           {sub && sub.status !== "created" && (
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-sm text-gray-600 mt-1">
               Subscription: {sub.status}
               {sub.currentPeriodEnd &&
                 ` · renews/ends ${sub.currentPeriodEnd.toLocaleDateString("en-GB", {
@@ -108,8 +107,8 @@ export default async function BillingPage({
           )}
         </div>
         <div className="text-right">
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-            QR codes used
+          <p className="text-gray-600">
+            Codes used
           </p>
           <p className="text-xl font-bold text-gray-900 mt-0.5">
             {quota.used}

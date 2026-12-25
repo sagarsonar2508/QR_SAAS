@@ -9,6 +9,8 @@ export type FieldDef = {
   options?: { value: string; label: string }[];
   accept?: string;
   hint?: string;
+  /** Tucked under "More buttons", so the form starts short. */
+  more?: boolean;
 };
 
 export type QrTypeDef = {
@@ -27,34 +29,34 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
     fields: [
       {
         key: "url",
-        label: "Website URL",
+        label: "Link",
         input: "url",
         required: true,
-        placeholder: "https://example.com",
+        placeholder: "yourwebsite.com",
       },
     ],
   },
   page: {
-    label: "Links page",
+    label: "Business page",
     description: "One page with your menu, phone, WhatsApp, map and reviews. No website needed",
     fields: [
-      { key: "title", label: "Business name", input: "text", placeholder: "Sharma's Kitchen", required: true },
-      { key: "about", label: "A line about you", input: "textarea", placeholder: "North Indian food, open since 1998" },
+      { key: "title", label: "Business name", input: "text", placeholder: "Rosa's Kitchen", required: true },
+      { key: "about", label: "A line about you", input: "textarea", placeholder: "Home cooking, open since 1998" },
       { key: "hours", label: "Opening hours", input: "text", placeholder: "Every day, 11 am to 11 pm" },
       { key: "logoUrl", label: "Logo or photo", input: "file", accept: "image/png,image/jpeg,image/webp" },
       { key: "menuUrl", label: "Menu or price list (PDF or picture)", input: "file", accept: "application/pdf,image/png,image/jpeg,image/webp" },
-      { key: "whatsapp", label: "WhatsApp number, with country code", input: "tel", placeholder: "+91 98765 43210" },
-      { key: "phone", label: "Phone number", input: "tel", placeholder: "+91 98765 43210" },
-      { key: "map", label: "Address or Google Maps link", input: "text", placeholder: "12 Hill Road, Bandra, Mumbai" },
-      { key: "booking", label: "Booking link", input: "url" },
+      { key: "whatsapp", label: "WhatsApp number, with country code", input: "tel", placeholder: "+1 202 555 0142" },
+      { key: "phone", label: "Phone number", input: "tel", placeholder: "+1 202 555 0142" },
+      { key: "map", label: "Address or Google Maps link", input: "text", placeholder: "12 Hill Street, Brighton" },
+      { key: "booking", label: "Booking link", input: "url", more: true },
       { key: "review", label: "Google review link", input: "url", placeholder: "https://g.page/r/…/review" },
-      { key: "instagram", label: "Instagram name", input: "text", placeholder: "sharmaskitchen" },
-      { key: "website", label: "Website", input: "url" },
-      { key: "email", label: "Email", input: "email" },
-      { key: "link1Label", label: "Extra button: words", input: "text", placeholder: "Order online" },
-      { key: "link1Url", label: "Extra button: link", input: "url" },
-      { key: "link2Label", label: "Second extra button: words", input: "text" },
-      { key: "link2Url", label: "Second extra button: link", input: "url" },
+      { key: "instagram", label: "Instagram name", input: "text", placeholder: "rosaskitchen", more: true },
+      { key: "website", label: "Website", input: "url", more: true },
+      { key: "email", label: "Email", input: "email", more: true },
+      { key: "link1Label", label: "Extra button: words", input: "text", placeholder: "Order online", more: true },
+      { key: "link1Url", label: "Extra button: link", input: "url", more: true },
+      { key: "link2Label", label: "Second extra button: words", input: "text", more: true },
+      { key: "link2Url", label: "Second extra button: link", input: "url", more: true },
     ],
   },
   whatsapp: {
@@ -66,18 +68,18 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
         label: "WhatsApp number (with country code)",
         input: "tel",
         required: true,
-        placeholder: "+91 98765 43210",
+        placeholder: "+1 202 555 0142",
       },
       {
         key: "message",
-        label: "Prefilled message (optional)",
+        label: "First message, already typed (optional)",
         input: "textarea",
         placeholder: "Hi! I saw your QR code…",
       },
     ],
   },
   phone: {
-    label: "Phone Call",
+    label: "Phone call",
     description: "Dial a phone number on scan",
     fields: [
       {
@@ -85,7 +87,7 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
         label: "Phone number",
         input: "tel",
         required: true,
-        placeholder: "+91 98765 43210",
+        placeholder: "+1 202 555 0142",
       },
     ],
   },
@@ -105,7 +107,7 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
     ],
   },
   sms: {
-    label: "SMS",
+    label: "Text message",
     description: "Send a text message to your number",
     fields: [
       {
@@ -113,13 +115,13 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
         label: "Phone number",
         input: "tel",
         required: true,
-        placeholder: "+91 98765 43210",
+        placeholder: "+1 202 555 0142",
       },
-      { key: "message", label: "Prefilled message (optional)", input: "textarea" },
+      { key: "message", label: "First message, already typed (optional)", input: "textarea" },
     ],
   },
   upi: {
-    label: "UPI Payment",
+    label: "UPI payment",
     description: "Accept payments to your UPI ID",
     // UPI apps read the payment details from the code itself and reject a web
     // link, so this can't go through our redirect.
@@ -127,21 +129,21 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
     fields: [
       {
         key: "pa",
-        label: "UPI ID (VPA)",
+        label: "UPI ID",
         input: "text",
         required: true,
         placeholder: "business@okhdfcbank",
       },
       {
         key: "pn",
-        label: "Payee name",
+        label: "Name shown to the customer",
         input: "text",
         required: true,
         placeholder: "My Business",
       },
       {
         key: "am",
-        label: "Amount in ₹ (optional — leave empty to let customer enter)",
+        label: "Fixed amount in ₹ (optional)",
         input: "text",
         placeholder: "199",
       },
@@ -149,8 +151,8 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
     ],
   },
   pdf: {
-    label: "PDF / Menu",
-    description: "Upload a PDF — perfect for menus and brochures",
+    label: "Menu or PDF",
+    description: "Upload a PDF, such as a menu or a brochure",
     fields: [
       {
         key: "fileUrl",
@@ -162,7 +164,7 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
     ],
   },
   image: {
-    label: "Image",
+    label: "Photo or poster",
     description: "Upload an image or poster",
     fields: [
       {
@@ -184,10 +186,10 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
     ],
   },
   location: {
-    label: "Map location",
+    label: "Map directions",
     description: "Open your address in Google Maps",
     fields: [
-      { key: "place", label: "Address or Google Maps link", input: "text", required: true, placeholder: "12 Hill Road, Bandra, Mumbai" },
+      { key: "place", label: "Address or Google Maps link", input: "text", required: true, placeholder: "12 Hill Street, Brighton" },
     ],
   },
   feedback: {
@@ -205,7 +207,7 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
         label: "Google review link (optional)",
         input: "url",
         placeholder: "https://g.page/r/…/review",
-        hint: "Shown to every customer after they submit feedback — policy-safe.",
+        hint: "Shown to every customer after they submit feedback.",
       },
     ],
   },
@@ -214,23 +216,23 @@ export const QR_TYPES: Record<string, QrTypeDef> = {
     description: "Connect to your WiFi without typing the password",
     isStatic: true,
     fields: [
-      { key: "ssid", label: "Network name (SSID)", input: "text", required: true },
-      { key: "password", label: "Password", input: "text" },
+      { key: "ssid", label: "Network name", input: "text", required: true },
+      { key: "password", label: "Password (leave empty if there is none)", input: "text" },
       {
         key: "encryption",
         label: "Security",
         input: "select",
         required: true,
         options: [
-          { value: "WPA", label: "WPA / WPA2 / WPA3" },
+          { value: "WPA", label: "Normal (WPA)" },
           { value: "WEP", label: "WEP" },
-          { value: "nopass", label: "Open (no password)" },
+          { value: "nopass", label: "No password" },
         ],
       },
     ],
   },
   vcard: {
-    label: "Contact Card",
+    label: "Contact card",
     description: "Save your contact details in one tap",
     isStatic: true,
     fields: [
@@ -410,11 +412,11 @@ export function validatePayload(
     if (field.required && !value) return `${field.label} is required`;
     if (value && (field.input === "url" || field.input === "file")) {
       if (!/^(https?:\/\/|\/)/i.test(value)) {
-        return `${field.label} must be a valid URL`;
+        return `${field.label} doesn't look right. Copy it again from your browser`;
       }
     }
     if (value && field.input === "email" && !/^\S+@\S+\.\S+$/.test(value)) {
-      return `${field.label} must be a valid email`;
+      return `${field.label} doesn't look right`;
     }
   }
   if (type === "app" && !payload.ios && !payload.android) {

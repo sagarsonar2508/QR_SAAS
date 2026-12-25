@@ -30,7 +30,7 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
       <Prose blocks={doc.blocks} />
 
       <nav className="mt-12 pt-6 border-t border-gray-100">
-        <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">
+        <p className="text-xs font-semibold text-gray-400 mb-2">
           Related
         </p>
         <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">

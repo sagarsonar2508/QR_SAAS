@@ -5,12 +5,19 @@ import { useRouter } from "next/navigation";
 import { Download } from "lucide-react";
 import { MAKERS, type MakerKey } from "@/lib/maker";
 import { saveDraft } from "@/lib/qr-draft";
+import { typeLook } from "./looks";
 import { renderQrSvg } from "@/lib/qr-render";
 
-const COLORS = ["#161613", "#0B3D91", "#0A6B3D", "#B3261E", "#6A1B6A"];
+const COLORS = [
+  { name: "Black", hex: "#1f2d27" },
+  { name: "Green", hex: "#1f7556" },
+  { name: "Blue", hex: "#1d4f91" },
+  { name: "Red", hex: "#b3261e" },
+  { name: "Purple", hex: "#6a3d9a" },
+];
 const SHAPES = [
-  { key: "square", label: "Square" },
   { key: "rounded", label: "Round" },
+  { key: "square", label: "Square" },
   { key: "dots", label: "Dots" },
 ];
 
@@ -25,9 +32,10 @@ function sticker(qrSvg: string, caption: string, color: string) {
   return {
     svg:
       `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1160" viewBox="0 0 1000 1160">` +
+      `<clipPath id="edge"><rect width="1000" height="1160" rx="70"/></clipPath><g clip-path="url(#edge)">` +
       `<rect width="1000" height="1160" fill="#fff"/>${inner}` +
       `<rect y="1000" width="1000" height="160" fill="${color}"/>` +
-      `<text x="500" y="${1080 + size * 0.35}" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-weight="700" font-size="${size}" fill="#fff">${escapeXml(caption)}</text></svg>`,
+      `<text x="500" y="${1080 + size * 0.35}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${size}" fill="#fff">${escapeXml(caption)}</text></g></svg>`,
     w: 1000,
     h: 1160,
   };
@@ -57,11 +65,13 @@ async function toPng(svg: string, w: number, h: number): Promise<Blob> {
 export default function QrMaker({
   start = "link",
   only = false,
+  hide = [],
   signedIn = false,
 }: {
   start?: MakerKey;
   /** Hide the type buttons, for a page about one kind of code. */
   only?: boolean;
+  hide?: MakerKey[];
   signedIn?: boolean;
 }) {
   const id = useId();
@@ -69,8 +79,8 @@ export default function QrMaker({
   const [kind, setKind] = useState<MakerKey>(start);
   const [values, setValues] = useState<Record<string, string>>({});
   const [caption, setCaption] = useState(MAKERS[start].caption);
-  const [color, setColor] = useState(COLORS[0]);
-  const [shape, setShape] = useState("square");
+  const [color, setColor] = useState(COLORS[0].hex);
+  const [shape, setShape] = useState("rounded");
   const [failed, setFailed] = useState(false);
   // Room to spare on a wide screen; on a phone it would push the code down.
   const [options, setOptions] = useState(false);
@@ -120,30 +130,33 @@ export default function QrMaker({
   }
 
   return (
-    <div className="grid border-2 border-ink bg-white md:grid-cols-[minmax(0,1fr)_minmax(260px,360px)]">
-      <div className="p-4 sm:p-6">
+    <div className="grid overflow-hidden rounded-3xl bg-white shadow-lift md:grid-cols-[minmax(0,1fr)_minmax(280px,380px)]">
+      <div className="p-5 sm:p-8">
         {!only && (
-          <div role="group" aria-label="What should the code open?" className="-mx-1 mb-5 flex flex-wrap gap-1">
-            {(Object.keys(MAKERS) as MakerKey[]).map((k) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={k === kind}
-                onClick={() => choose(k)}
-                className={`px-3 py-2 text-sm font-semibold ${
-                  k === kind ? "bg-ink text-white" : "text-ink hover:bg-sign"
-                }`}
-              >
-                {MAKERS[k].label}
-              </button>
-            ))}
+          <div role="group" aria-label="What should the code open?" className="mb-6 flex flex-wrap gap-2">
+            {(Object.keys(MAKERS) as MakerKey[]).filter((k) => !hide.includes(k)).map((k) => {
+              const { icon: Icon } = typeLook(k);
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={k === kind}
+                  onClick={() => choose(k)}
+                  className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-base font-bold sm:px-4 sm:py-2.5 ${
+                    k === kind ? "bg-brand-600 text-white" : "bg-gray-50 text-gray-700 hover:bg-brand-100"
+                  }`}
+                >
+                  <Icon className="hidden h-4 w-4 sm:block" /> {MAKERS[k].label}
+                </button>
+              );
+            })}
           </div>
         )}
 
-        <div className="space-y-4">
+        <div className="space-y-5">
           {def.fields.map((f) => (
             <div key={`${kind}-${f.key}`}>
-              <label htmlFor={`${id}-${f.key}`} className="mb-1 block text-sm font-semibold">
+              <label htmlFor={`${id}-${f.key}`} className="mb-1.5 block font-bold">
                 {f.label}
               </label>
               <input
@@ -156,9 +169,9 @@ export default function QrMaker({
                 value={values[f.key] ?? ""}
                 placeholder={f.placeholder}
                 onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
-                className="w-full border-2 border-ink bg-white px-3 py-2.5 text-base placeholder:text-[#76746a]"
+                className="field"
               />
-              {f.hint && <p className="mt-1 text-sm text-[#5b594f]">{f.hint}</p>}
+              {f.hint && <p className="mt-1.5 text-sm text-gray-600">{f.hint}</p>}
             </div>
           ))}
         </div>
@@ -166,14 +179,12 @@ export default function QrMaker({
         <details
           open={options}
           onToggle={(e) => setOptions(e.currentTarget.open)}
-          className="mt-5 border-t border-[#d9d6c8] pt-4"
+          className="mt-6 border-t border-gray-100 pt-5"
         >
-          <summary className="cursor-pointer text-sm font-semibold underline underline-offset-4">
-            Change the words, colour or shape
-          </summary>
-          <div className="mt-4 space-y-4">
+          <summary className="cursor-pointer font-bold text-brand-700">Change the words, colour or shape</summary>
+          <div className="mt-5 space-y-5">
             <div>
-              <label htmlFor={`${id}-caption`} className="mb-1 block text-sm font-semibold">
+              <label htmlFor={`${id}-caption`} className="mb-1.5 block font-bold">
                 Words under the code
               </label>
               <input
@@ -181,32 +192,33 @@ export default function QrMaker({
                 value={caption}
                 maxLength={32}
                 onChange={(e) => setCaption(e.target.value)}
-                className="w-full border-2 border-ink px-3 py-2 text-base"
+                className="field"
               />
             </div>
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-              <div role="group" aria-label="Colour" className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+              <div role="group" aria-label="Colour" className="flex gap-2.5">
                 {COLORS.map((c) => (
                   <button
-                    key={c}
+                    key={c.hex}
                     type="button"
-                    aria-label={`Colour ${c}`}
-                    aria-pressed={c === color}
-                    onClick={() => setColor(c)}
-                    style={{ background: c }}
-                    className={`h-9 w-9 border-2 border-white ${c === color ? "ring-3 ring-ink" : ""}`}
+                    aria-label={c.name}
+                    title={c.name}
+                    aria-pressed={c.hex === color}
+                    onClick={() => setColor(c.hex)}
+                    style={{ background: c.hex }}
+                    className={`h-10 w-10 rounded-full border-3 border-white ${c.hex === color ? "ring-3 ring-brand-500" : ""}`}
                   />
                 ))}
               </div>
-              <div role="group" aria-label="Shape" className="flex">
+              <div role="group" aria-label="Shape" className="flex rounded-full bg-gray-100 p-1">
                 {SHAPES.map((s) => (
                   <button
                     key={s.key}
                     type="button"
                     aria-pressed={s.key === shape}
                     onClick={() => setShape(s.key)}
-                    className={`border-2 border-ink px-3 py-1.5 text-sm font-semibold not-first:-ml-0.5 ${
-                      s.key === shape ? "bg-ink text-white" : "bg-white"
+                    className={`rounded-full px-4 py-2 text-base font-bold ${
+                      s.key === shape ? "bg-white text-brand-800 shadow-soft" : "text-gray-600"
                     }`}
                   >
                     {s.label}
@@ -218,57 +230,41 @@ export default function QrMaker({
         </details>
       </div>
 
-      <div className="flex flex-col items-center justify-center gap-4 border-t-2 border-ink bg-sign p-5 md:border-l-2 md:border-t-0">
+      <div className="flex flex-col items-center justify-center gap-5 bg-mint p-6 sm:p-8">
         {picture ? (
           <div
             role="img"
             aria-label={ready ? "Your QR code" : "Example QR code"}
-            className={`w-44 bg-white p-2 sm:w-52 [&>svg]:block [&>svg]:h-auto [&>svg]:w-full ${ready ? "" : "opacity-35"}`}
+            className={`w-44 overflow-hidden rounded-2xl bg-white shadow-soft sm:w-56 [&>svg]:block [&>svg]:h-auto [&>svg]:w-full ${ready ? "" : "opacity-40"}`}
             dangerouslySetInnerHTML={{ __html: picture.svg }}
           />
         ) : (
-          <p className="text-sm font-semibold">That is too long to fit in a QR code.</p>
+          <p className="font-bold">That is too long to fit in a QR code.</p>
         )}
 
-        <div className="w-full max-w-64 space-y-2">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={!ready}
-              onClick={() => save("png")}
-              className="flex flex-1 items-center justify-center gap-2 bg-ink px-4 py-3 font-semibold text-white hover:bg-black disabled:opacity-40"
-            >
-              <Download className="h-4 w-4" /> Download
-            </button>
-            <button
-              type="button"
-              disabled={!ready}
-              onClick={() => save("svg")}
-              title="Vector file for print shops"
-              className="border-2 border-ink px-3 py-3 font-semibold hover:bg-white disabled:opacity-40"
-            >
-              SVG
-            </button>
-          </div>
+        <div className="w-full max-w-72 space-y-2.5">
+          <button type="button" disabled={!ready} onClick={() => save("png")} className="btn w-full">
+            <Download className="h-5 w-5" /> Download
+          </button>
           {def.editable && (
-            <button
-              type="button"
-              disabled={!ready}
-              onClick={makeEditable}
-              className="w-full border-2 border-ink bg-white px-4 py-3 font-semibold hover:bg-[#fff8d1] disabled:opacity-40"
-            >
+            <button type="button" disabled={!ready} onClick={makeEditable} className="btn-soft w-full bg-white! hover:bg-brand-100!">
               Make it editable, free
             </button>
           )}
-          <p className="text-center text-sm leading-snug" aria-live="polite">
+          <p className="text-center text-sm leading-snug text-gray-600" aria-live="polite">
             {failed
-              ? "The download didn't work. Try the SVG button."
+              ? "The download didn't work. Try the print shop file below."
               : typed && !ready && picture
                 ? "Fill in the details and your code appears here."
                 : def.editable
                   ? "Editable codes can open a different link later, and count scans."
                   : "The details are inside the code, so it works without us and never expires."}
           </p>
+          {ready && (
+            <button type="button" onClick={() => save("svg")} className="link mx-auto block cursor-pointer text-sm">
+              File for a print shop (SVG)
+            </button>
+          )}
         </div>
       </div>
     </div>

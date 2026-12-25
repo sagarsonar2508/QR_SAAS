@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Menu } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
 import Logo from "@/components/site/Logo";
 import { TOOLS } from "@/lib/marketing/tools-content";
@@ -18,32 +19,32 @@ export async function SiteHeader() {
     ? { href: "/dashboard", label: "My codes" }
     : { href: "/signup", label: "Sign up free" };
   return (
-    <header className="sticky top-0 z-30 border-b-2 border-ink bg-white">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link href="/" aria-label="QRVeda home">
+    <header className="sticky top-0 z-30 bg-white/95 shadow-soft backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+        <Link href="/" aria-label="QRVeda home" className="flex">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-5 text-sm font-semibold">
+        <nav aria-label="Main" className="flex items-center gap-4 font-bold sm:gap-6">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="hidden underline-offset-4 hover:underline md:block">
+            <Link key={n.href} href={n.href} className="hidden hover:text-brand-700 md:block">
               {n.label}
             </Link>
           ))}
           {!user && (
-            <Link href="/login" className="hidden underline-offset-4 hover:underline sm:block">
+            <Link href="/login" className="hidden hover:text-brand-700 sm:block">
               Log in
             </Link>
           )}
-          <Link href={account.href} className="bg-ink px-3.5 py-2 text-white hover:bg-black">
+          <Link href={account.href} className="btn btn-sm">
             {account.label}
           </Link>
           <details className="group relative md:hidden">
-            <summary className="cursor-pointer list-none py-2 underline underline-offset-4 [&::-webkit-details-marker]:hidden">
-              Menu
+            <summary aria-label="Menu" className="cursor-pointer list-none rounded-xl p-2 hover:bg-mint [&::-webkit-details-marker]:hidden">
+              <Menu aria-hidden="true" className="h-6 w-6" />
             </summary>
-            <div className="absolute right-0 top-full mt-2 w-48 border-2 border-ink bg-white">
+            <div className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-2xl bg-white p-2 shadow-lift">
               {[...NAV, ...(user ? [] : [{ href: "/login", label: "Log in" }])].map((n) => (
-                <Link key={n.href} href={n.href} className="block px-4 py-3 not-first:border-t not-first:border-[#d9d6c8] hover:bg-sign">
+                <Link key={n.href} href={n.href} className="block rounded-xl px-4 py-3 hover:bg-mint">
                   {n.label}
                 </Link>
               ))}
@@ -58,11 +59,11 @@ export async function SiteHeader() {
 function Column({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <p className="mb-3 font-bold text-sign">{title}</p>
+      <p className="mb-3 font-bold text-brand-800">{title}</p>
       <ul className="space-y-2">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="underline-offset-4 hover:underline">
+            <Link href={l.href} className="text-gray-600 hover:text-brand-700 hover:underline">
               {l.label}
             </Link>
           </li>
@@ -74,9 +75,9 @@ function Column({ title, links }: { title: string; links: { href: string; label:
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-white">
+    <footer className="mt-8 bg-mint">
       <div className="mx-auto max-w-6xl px-4 py-12">
-        <div className="grid grid-cols-2 gap-8 text-sm lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-8 text-base lg:grid-cols-4">
           <Column title="Free makers" links={TOOLS.map((t) => ({ href: `/tools/${t.slug}`, label: t.name }))} />
           <Column title="Uses" links={USES.map((u) => ({ href: `/uses/${u.slug}`, label: u.name }))} />
           <Column
@@ -101,7 +102,7 @@ export function SiteFooter() {
             ]}
           />
         </div>
-        <p className="mt-10 text-sm text-[#bdb9a8]">© {new Date().getFullYear()} QRVeda. Made in Mumbai.</p>
+        <p className="mt-10 text-sm text-gray-600">© {new Date().getFullYear()} QRVeda</p>
       </div>
     </footer>
   );

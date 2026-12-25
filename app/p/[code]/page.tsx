@@ -39,7 +39,7 @@ export default async function LinksPage({ params }: Props) {
   const { title, about, hours, logoUrl } = row.payload;
 
   return (
-    <main className="min-h-screen bg-[#f4f2e8] px-4 py-10">
+    <main className="min-h-screen bg-mint px-4 py-10">
       <div className="mx-auto max-w-md">
         {logoUrl && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -47,7 +47,7 @@ export default async function LinksPage({ params }: Props) {
         )}
         <h1 className="sign-type text-center text-3xl text-balance">{title}</h1>
         {about && <p className="mt-3 whitespace-pre-line text-center leading-7">{about}</p>}
-        {hours && <p className="mt-3 whitespace-pre-line text-center text-sm font-semibold">{hours}</p>}
+        {hours && <p className="mt-3 whitespace-pre-line text-center font-bold text-brand-800">{hours}</p>}
         <ul className="mt-7 space-y-3">
           {pageLinks(row.payload).map((l, i) => {
             const Icon = ICONS[l.kind];
@@ -56,9 +56,9 @@ export default async function LinksPage({ params }: Props) {
                 <a
                   href={l.href}
                   rel="noopener nofollow"
-                  className="flex min-h-14 items-center gap-4 border-2 border-ink bg-white px-4 py-3 font-semibold hover:bg-ink hover:text-white"
+                  className="flex card min-h-16 items-center gap-4 px-5 py-3 text-lg font-bold"
                 >
-                  <Icon className="h-5 w-5 shrink-0" />
+                  <Icon className="h-6 w-6 shrink-0 text-brand-600" />
                   <span className="min-w-0 break-words">{l.label}</span>
                 </a>
               </li>

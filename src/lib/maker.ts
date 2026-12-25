@@ -52,7 +52,7 @@ export const MAKERS: Record<MakerKey, MakerDef> = {
     label: "WhatsApp",
     caption: "Chat on WhatsApp",
     fields: [
-      { key: "phone", label: "WhatsApp number with country code", input: "tel", required: true, placeholder: "+91 98765 43210" },
+      { key: "phone", label: "WhatsApp number with country code", input: "tel", required: true, placeholder: "+1 202 555 0142" },
       { key: "message", label: "First message, already typed (optional)", input: "text", placeholder: "Hi, I saw your poster" },
     ],
     content: (p) => (digits(p.phone).length >= 8 ? buildDestination("whatsapp", { ...p, message: p.message ?? "" }) : null),

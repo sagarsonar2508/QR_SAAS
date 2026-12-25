@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, qrCodes, suites } from "@/db";
 import { getSessionUser } from "@/lib/auth";
+import { toUrl } from "@/lib/qr-types";
+import { docTarget } from "@/lib/sets";
 
-/** Points every table (or the single menu code) at a new menu. */
+/** Points every place (or the single shared code) at a new document. */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -23,12 +25,13 @@ export async function PATCH(
   if (!suite) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const body = await req.json().catch(() => null);
-  const menuUrl = typeof body?.menuUrl === "string" ? body.menuUrl.trim() : "";
-  const isPdf = suite.settings.menuKind === "pdf";
-  const valid = isPdf ? /^\/files\/[\w-]+\.pdf$/.test(menuUrl) : /^https?:\/\/\S+$/i.test(menuUrl);
-  if (!valid) {
+  const raw = typeof body?.menuUrl === "string" ? body.menuUrl.trim() : "";
+  const isFile = suite.settings.menuKind === "pdf";
+  const menuUrl = isFile ? raw : (toUrl(raw) ?? "");
+  const target = docTarget(menuUrl, isFile);
+  if (!target) {
     return NextResponse.json(
-      { error: isPdf ? "Please upload the menu as a PDF." : "Enter a full link starting with https://" },
+      { error: isFile ? "Please upload a PDF or a photo." : "That link doesn't look right. Copy it again from your browser." },
       { status: 400 }
     );
   }
@@ -38,7 +41,8 @@ export async function PATCH(
       .update(qrCodes)
       .set({
         destination: menuUrl,
-        payload: isPdf ? { fileUrl: menuUrl } : { url: menuUrl },
+        type: target.type,
+        payload: target.payload,
         updatedAt: new Date(),
       })
       .where(and(eq(qrCodes.suiteId, suite.id), inArray(qrCodes.role, ["table", "menu"])));
@@ -47,7 +51,7 @@ export async function PATCH(
       .set({ settings: { ...suite.settings, menuUrl } })
       .where(eq(suites.id, suite.id));
   });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, url: menuUrl });
 }
 
 export async function DELETE(

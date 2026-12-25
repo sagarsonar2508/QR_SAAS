@@ -74,7 +74,7 @@ function layout(heading: string, body: string, cta?: { label: string; href: stri
 <div style="font-size:14px;line-height:22px;color:#4b5563">${body}</div>
 ${
   cta
-    ? `<p style="margin:24px 0 0"><a href="${cta.href}" style="display:inline-block;background:#161613;color:#fff;text-decoration:none;font-weight:600;font-size:14px;border-radius:10px;padding:12px 20px">${cta.label}</a></p>
+    ? `<p style="margin:24px 0 0"><a href="${cta.href}" style="display:inline-block;background:#1f7556;color:#fff;text-decoration:none;font-weight:600;font-size:14px;border-radius:10px;padding:12px 20px">${cta.label}</a></p>
 <p style="margin:16px 0 0;font-size:12px;color:#9ca3af;word-break:break-all">Or paste this link into your browser:<br>${cta.href}</p>`
     : ""
 }

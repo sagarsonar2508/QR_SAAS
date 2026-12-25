@@ -35,7 +35,7 @@ export async function generateMetadata({
 }
 
 const fmtDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", {
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -131,7 +131,7 @@ export default async function BlogPostPage({
 
       {/* Related posts */}
       <div className="mt-12 pt-8 border-t border-gray-100">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-4">
+        <h2 className="text-sm font-semibold text-gray-400 mb-4">
           More from the blog
         </h2>
         <div className="space-y-3">

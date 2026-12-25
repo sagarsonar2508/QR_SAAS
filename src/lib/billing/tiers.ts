@@ -67,7 +67,7 @@ export const TIERS: Record<
   },
   business: {
     name: "Business",
-    tagline: "For restaurants and busy stores",
+    tagline: "For busy places and several branches",
     qrLimit: 100,
     prices: {
       INR: { monthly: 39900, yearly: 299900 },
@@ -89,7 +89,7 @@ export const TIERS: Record<
     },
     features: [
       "1,000 editable QR codes",
-      "A label for each client, with its own scan report",
+      "A group for each client, with its own scan report",
       "Everything in Business",
     ],
   },

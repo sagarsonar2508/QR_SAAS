@@ -34,7 +34,7 @@ export const USES: UsePage[] = [
     changes: [
       { when: "This week", opens: "Your current menu PDF" },
       { when: "Prices go up", opens: "The new PDF, on every table at once" },
-      { when: "Festival week", opens: "A special menu, then the usual one again" },
+      { when: "Holiday week", opens: "A special menu, then the usual one again" },
     ],
     blocks: [
       { t: "h2", text: "What you get" },
@@ -202,7 +202,7 @@ export const USES: UsePage[] = [
     faqs: [
       { q: "Does this replace maintenance software?", a: "No. It opens documents and forms. It doesn't schedule work or keep service records." },
       { q: "Do people need to log in?", a: "No. The document opens in the phone's browser." },
-      { q: "Can I make many codes at once?", a: "Not yet. You make them one at a time. If you need a large batch, write to us and tell us how many." },
+      { q: "Can I make many codes at once?", a: "Yes. Paste a list of names and links from a spreadsheet, up to 500 at a time." },
     ],
     updated: UPDATED,
   },
@@ -237,7 +237,7 @@ export const USES: UsePage[] = [
         items: [
           "All codes live in your account. Clients don't get their own login.",
           "Scans pass through a qrveda.com link. Your own domain isn't available.",
-          "Give each client a label. You can then print, download or report on their codes separately.",
+          "Put each client in a group. You can then print, download or report on their codes separately.",
         ],
       },
       { t: "p", text: "For a client who only needs a fixed code, use the [free maker](/tools/link-qr-code). It gives you a clean SVG with no watermark." },
@@ -279,7 +279,7 @@ export const USES: UsePage[] = [
       {
         t: "ol",
         items: [
-          "Make a free account and choose “Links page”.",
+          "Make a free account and choose “Show everything about my business”.",
           "Fill in only what you have. Empty boxes don't show.",
           "Press “Print a sign”, pick a size and print it at home.",
         ],
@@ -314,7 +314,7 @@ export const USES: UsePage[] = [
         t: "ol",
         items: [
           "List the stops in a spreadsheet: a name in one column and a link in the next.",
-          "Paste both columns into “Make many codes” and give the group a label.",
+          "Paste both columns into “Make many at once” and give the group a name.",
           "Print the group, or download every code as an SVG for the sign maker.",
         ],
       },
@@ -330,7 +330,7 @@ export const USES: UsePage[] = [
       { t: "warn", text: "For a plaque meant to last decades, use a fixed code with a web address you own. An editable code depends on us staying online." },
     ],
     faqs: [
-      { q: "Can visitors choose a language?", a: "Point the code at a page of yours that offers the languages, or make a links page with a button for two of them." },
+      { q: "Can visitors choose a language?", a: "Point the code at a page of yours that offers the languages, or make a business page with a button for two of them." },
       { q: "Can I see which signs are used?", a: "Yes. Each code has its own count, and you can download all scans as a spreadsheet." },
       { q: "How many codes can I make at once?", a: "Up to 500 at a time, within your plan's limit." },
     ],

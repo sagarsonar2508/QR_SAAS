@@ -7,7 +7,8 @@ import Prose from "@/components/marketing/Prose";
 import { ChangeTable, Faqs, JsonLd, SitePage, Sticker, crumbsLd, faqLd } from "@/components/site/parts";
 
 const START: Record<string, string> = {
-  "restaurant-menus": "/restaurant/new",
+  "restaurant-menus": "/sets/new?kind=restaurant",
+  "holiday-rentals": "/sets/new?kind=hotel",
   "shops-without-a-website": "/qrcodes/new?type=page",
   "signs-and-trails": "/qrcodes/bulk",
 };
@@ -44,12 +45,12 @@ export default async function UsePage({ params }: Props) {
           faqLd(page.faqs),
         ]}
       />
-      <section className="border-b-2 border-ink bg-sign">
+      <section className="bg-mint">
         <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-10 sm:py-14 md:grid-cols-[1fr_230px]">
           <div>
-            <h1 className="sign-type text-4xl sm:text-5xl">{page.h1}</h1>
+            <h1 className="sign-type text-3xl sm:text-5xl">{page.h1}</h1>
             <p className="mt-4 max-w-xl text-lg leading-8">{page.intro}</p>
-            <Link href={start} className="mt-6 inline-block bg-ink px-6 py-3.5 font-semibold text-white hover:bg-black">
+            <Link href={start} className="btn mt-6">
               Make one free
             </Link>
           </div>
@@ -66,18 +67,18 @@ export default async function UsePage({ params }: Props) {
         <h2 className="sign-type mb-4 mt-14 text-2xl">Questions</h2>
         <Faqs faqs={page.faqs} />
         <p className="mt-10">
-          <Link href={start} className="inline-block bg-ink px-6 py-3.5 font-semibold text-white hover:bg-black">
+          <Link href={start} className="btn">
             Make one free
           </Link>
-          <Link href="/pricing" className="ml-5 font-semibold underline underline-offset-4">
+          <Link href="/pricing" className="ml-5 link">
             See prices
           </Link>
         </p>
-        <nav aria-label="Other uses" className="mt-14 border-t-2 border-ink pt-5">
+        <nav aria-label="Other uses" className="mt-14 border-t border-gray-200 pt-6">
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {USES.filter((u) => u.slug !== page.slug).map((u) => (
               <li key={u.slug}>
-                <Link href={`/uses/${u.slug}`} className="font-semibold underline underline-offset-4">
+                <Link href={`/uses/${u.slug}`} className="link">
                   {u.name}
                 </Link>
               </li>

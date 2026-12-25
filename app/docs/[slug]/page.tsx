@@ -96,7 +96,7 @@ export default async function DocPage({
               if (!pages.length) return null;
               return (
                 <div key={group}>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400 mb-2">
+                  <p className="text-xs font-semibold text-gray-400 mb-2">
                     {group}
                   </p>
                   <ul className="space-y-1">
@@ -129,7 +129,7 @@ export default async function DocPage({
           >
             <ArrowLeft className="w-4 h-4" /> All docs
           </Link>
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-600 mb-2">
+          <p className="text-xs font-semibold text-brand-600 mb-2">
             {doc.group}
           </p>
           <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-3">
@@ -148,13 +148,13 @@ export default async function DocPage({
                   key={f.q}
                   className="group rounded-xl border border-gray-200 px-5 py-4 open:bg-gray-50/60"
                 >
-                  <summary className="cursor-pointer list-none font-semibold text-gray-900 text-[15px] flex items-center justify-between gap-3">
+                  <summary className="cursor-pointer list-none font-semibold text-gray-900 text-base flex items-center justify-between gap-3">
                     {f.q}
                     <span className="text-gray-300 group-open:rotate-45 transition-transform text-xl leading-none">
                       +
                     </span>
                   </summary>
-                  <p className="text-[15px] leading-7 text-gray-600 mt-3">{f.a}</p>
+                  <p className="text-base leading-7 text-gray-600 mt-3">{f.a}</p>
                 </details>
               ))}
             </div>

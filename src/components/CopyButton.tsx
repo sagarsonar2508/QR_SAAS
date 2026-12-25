@@ -12,10 +12,10 @@ export default function CopyButton({ text }: { text: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-brand-600"
+      className="btn-soft btn-sm shrink-0"
       title="Copy link"
     >
-      {copied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
+      {copied ? <Check className="w-5 h-5 " /> : <Copy className="w-5 h-5" />}
       {copied ? "Copied" : "Copy"}
     </button>
   );

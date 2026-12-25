@@ -15,10 +15,10 @@ function statusPage(
 ) {
   return new NextResponse(
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title></head>
-<body style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f9fafb">
+<body style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#e6f3ec">
 <div style="text-align:center;padding:2rem"><h1 style="font-size:1.25rem;color:#111827;margin:0 0 .5rem">${heading}</h1>
-<p style="color:#6b7280;margin:0 0 1.5rem">${body}</p>
-<a href="/" style="color:#161613;font-weight:600">Go to QRVeda</a></div></body></html>`,
+<p style="color:#46544d;margin:0 0 1.5rem">${body}</p>
+<a href="/" style="color:#1f7556;font-weight:600">Go to QRVeda</a></div></body></html>`,
     { status, headers: { "Content-Type": "text/html; charset=utf-8" } }
   );
 }

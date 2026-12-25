@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
-import { ArrowLeft, Download, Printer, Sparkles, Star } from "lucide-react";
+import { ArrowLeft, Download, Printer } from "lucide-react";
 import { db, feedback, qrCodes } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { qrStats } from "@/lib/stats";
 import { QR_TYPES } from "@/lib/qr-types";
 import { appUrl } from "@/lib/qr-image";
 import Chart from "@/components/Chart";
-import TypeIcon from "@/components/qr/TypeIcon";
+import LocalTime from "@/components/LocalTime";
+import FeedbackList from "@/components/FeedbackList";
+import Stat from "@/components/Stat";
+import { typeLook } from "@/components/site/looks";
+import Tile from "@/components/site/Tile";
 import CopyButton from "@/components/CopyButton";
 import QrActions from "@/components/qr/QrActions";
 
@@ -42,23 +46,19 @@ export default async function QrDetailPage({
           .orderBy(desc(feedback.createdAt))
           .limit(50)
       : [];
-  const avgRating = feedbackEntries.length
-    ? feedbackEntries.reduce((s, f) => s + f.rating, 0) / feedbackEntries.length
-    : 0;
-
   const lineOption = {
     grid: { left: 40, right: 16, top: 20, bottom: 30 },
     xAxis: {
       type: "category",
       data: stats.daily.map((d) => d.day.slice(5)),
-      axisLine: { lineStyle: { color: "#e5e7eb" } },
-      axisLabel: { color: "#6b7280", fontSize: 11 },
+      axisLine: { lineStyle: { color: "#dde5e0" } },
+      axisLabel: { color: "#56655d", fontSize: 13 },
     },
     yAxis: {
       type: "value",
       minInterval: 1,
-      splitLine: { lineStyle: { color: "#f3f4f6" } },
-      axisLabel: { color: "#6b7280", fontSize: 11 },
+      splitLine: { lineStyle: { color: "#ebf0ed" } },
+      axisLabel: { color: "#56655d", fontSize: 13 },
     },
     tooltip: { trigger: "axis" },
     series: [
@@ -67,132 +67,90 @@ export default async function QrDetailPage({
         data: stats.daily.map((d) => d.count),
         smooth: true,
         symbol: "none",
-        lineStyle: { color: "#161613", width: 2.5 },
-        areaStyle: { color: "rgba(255,212,0,0.25)" },
+        lineStyle: { color: "#2f8c69", width: 3 },
+        areaStyle: { color: "rgba(47,140,105,0.14)" },
       },
     ],
   };
 
+  const image = `/api/qrcodes/${qr.id}/image`;
   const downloads = [
-    { label: "PNG · 512", href: `/api/qrcodes/${qr.id}/image?size=512&download=1` },
-    { label: "PNG · 1024", href: `/api/qrcodes/${qr.id}/image?size=1024&download=1` },
-    { label: "PNG · 2048 (print)", href: `/api/qrcodes/${qr.id}/image?size=2048&download=1` },
-    { label: "SVG (vector)", href: `/api/qrcodes/${qr.id}/image?format=svg&download=1` },
+    { label: "Picture", note: "For your phone, WhatsApp or a document", href: `${image}?size=1024&download=1` },
+    { label: "Large picture", note: "For posters", href: `${image}?size=2048&download=1` },
+    { label: "Print shop file (SVG)", note: "Stays sharp at any size", href: `${image}?format=svg&download=1` },
   ];
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/qrcodes"
-        className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900"
-      >
-        <ArrowLeft className="w-4 h-4" /> All QR codes
+      <Link href="/qrcodes" className="inline-flex items-center gap-1.5 font-bold text-gray-600 hover:text-ink">
+        <ArrowLeft className="h-5 w-5" /> My codes
       </Link>
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2.5">
-            <span className="bg-brand-50 text-brand-600 rounded-lg p-2">
-              <TypeIcon type={qr.type} className="w-5 h-5" />
-            </span>
-            {qr.name}
-            {!qr.active && (
-              <span className="bg-gray-100 text-gray-500 text-xs font-medium rounded px-2 py-1">
-                paused
-              </span>
-            )}
-            {qr.redirectRules && (
-              <span
-                className="inline-flex items-center gap-1 bg-brand-50 text-brand-700 text-xs font-medium rounded px-2 py-1"
-                title="Schedule / device rules decide where scans go"
-              >
-                <Sparkles className="w-3 h-3" /> smart redirects
-              </span>
-            )}
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {QR_TYPES[qr.type]?.label ?? qr.type}
-            {qr.isDynamic ? " · dynamic" : " · static"} · created{" "}
-            {qr.createdAt.toLocaleDateString("en-IN", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
+      <div className="flex min-w-0 items-center gap-4">
+        <Tile {...typeLook(qr.type)} />
+        <div className="min-w-0">
+          <h1 className="sign-type text-2xl break-words sm:text-3xl">{qr.name}</h1>
+          <p className="text-gray-600">
+            {QR_TYPES[qr.type]?.label ?? qr.type}, made on{" "}
+            {qr.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
           </p>
         </div>
-        {qr.isDynamic && (
-          <div className="bg-white border border-gray-200 rounded-lg px-3 py-2 flex items-center gap-3">
-            <code className="text-sm text-gray-700">{shortUrl.replace(/^https?:\/\//, "")}</code>
-            <CopyButton text={shortUrl} />
-          </div>
-        )}
       </div>
+      {!qr.active && (
+        <p className="rounded-2xl bg-amber-50 px-5 py-4 font-bold text-amber-900">
+          This code is switched off. People who scan it see a “paused” message.
+        </p>
+      )}
 
-      <div className="grid lg:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 text-center">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <div className="card p-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/api/qrcodes/${qr.id}/image?size=512`}
-            alt={qr.name}
-            className="w-48 h-48 mx-auto rounded-lg border border-gray-100"
-          />
-          <Link
-            href={`/print/codes?id=${qr.id}`}
-            className="mt-4 flex items-center justify-center gap-2 bg-ink px-4 py-3 font-semibold text-white hover:bg-black"
-          >
-            <Printer className="h-4 w-4" /> Print a sign
+          <img src={`${image}?size=512`} alt={`QR code for ${qr.name}`} className="mx-auto h-52 w-52" />
+          <Link href={`/print/codes?id=${qr.id}`} className="btn mt-4 w-full">
+            <Printer className="h-5 w-5" /> Print a sign
           </Link>
-          <div className="grid grid-cols-2 gap-2 mt-2">
+          <p className="mb-1 mt-6 font-bold">Or download it</p>
+          <ul className="-mx-2">
             {downloads.map((d) => (
-              <a
-                key={d.label}
-                href={d.href}
-                className="inline-flex items-center justify-center gap-1.5 border border-gray-300 hover:border-brand-400 hover:text-brand-600 text-gray-700 rounded-lg px-2 py-1.5 text-xs font-medium"
-              >
-                <Download className="w-3.5 h-3.5" /> {d.label}
-              </a>
+              <li key={d.label}>
+                <a href={d.href} className="flex items-center gap-3 rounded-xl p-2 hover:bg-mint">
+                  <Download className="h-5 w-5 shrink-0 text-brand-600" />
+                  <span>
+                    <span className="block font-bold leading-tight">{d.label}</span>
+                    <span className="text-sm text-gray-600">{d.note}</span>
+                  </span>
+                </a>
+              </li>
             ))}
-          </div>
-          {qr.isDynamic && qr.destination && (
-            <p className="text-xs text-gray-400 mt-4 break-all">
-              {qr.redirectRules ? "Default destination: " : "Currently points to: "}
-              <span className="text-gray-600">{qr.destination.startsWith("/") ? `${appUrl()}${qr.destination}` : qr.destination}</span>
-              {qr.redirectRules && (
-                <span className="block mt-1 text-brand-500">
-                  Smart rules can send each scan somewhere else — see below.
-                </span>
-              )}
-            </p>
-          )}
+          </ul>
         </div>
 
-        <div className="lg:col-span-2 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white rounded-2xl border border-gray-200 p-5">
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-                Total scans
+        <div className="space-y-4 lg:col-span-2">
+          {qr.isDynamic && (
+            <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
+              <p className="min-w-0">
+                <span className="block text-gray-600">Link you can share</span>
+                <span className="font-bold break-all">{shortUrl.replace(/^https?:\/\//, "")}</span>
               </p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">{stats.totalScans}</p>
+              <CopyButton text={shortUrl} />
             </div>
-            <div className="bg-white rounded-2xl border border-gray-200 p-5">
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-                Scans today
-              </p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">{stats.scansToday}</p>
-            </div>
-          </div>
-          <div className="bg-white rounded-2xl border border-gray-200 p-5">
-            <h2 className="text-sm font-semibold text-gray-900 mb-2">
-              Scans — last 30 days
-            </h2>
-            {qr.isDynamic ? (
-              <Chart option={lineOption} className="h-52 w-full" />
-            ) : (
-              <p className="text-sm text-gray-400 py-8 text-center">
-                Static QR codes are scanned offline — analytics aren&apos;t available.
-              </p>
-            )}
-          </div>
+          )}
+          {qr.isDynamic ? (
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <Stat label="All scans">{stats.totalScans}</Stat>
+                <Stat label="Scans today">{stats.scansToday}</Stat>
+              </div>
+              <div className="card p-5 sm:p-6">
+                <h2 className="mb-2 text-xl font-bold">Scans in the last 30 days</h2>
+                <Chart option={lineOption} className="h-52 w-full" />
+              </div>
+            </>
+          ) : (
+            <p className="card p-6 text-gray-600">
+              This kind of code works without us, even with no internet. That is also why scans can&apos;t be counted.
+            </p>
+          )}
         </div>
       </div>
 
@@ -211,94 +169,34 @@ export default async function QrDetailPage({
       />
 
       {qr.type === "feedback" && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold text-gray-900">
-              Customer feedback ({feedbackEntries.length})
-            </h2>
-            {feedbackEntries.length > 0 && (
-              <span className="flex items-center gap-1 text-sm font-medium text-gray-700">
-                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                {avgRating.toFixed(1)} average
-              </span>
-            )}
-          </div>
-          {feedbackEntries.length === 0 ? (
-            <p className="text-sm text-gray-400">
-              No feedback yet — put this QR on tables, bills, or the counter.
-            </p>
-          ) : (
-            <ul className="divide-y divide-gray-100">
-              {feedbackEntries.map((f) => (
-                <li key={f.id} className="py-3">
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-0.5">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Star
-                          key={n}
-                          className={`w-3.5 h-3.5 ${
-                            f.rating >= n
-                              ? "fill-amber-400 text-amber-400"
-                              : "text-gray-200"
-                          }`}
-                        />
-                      ))}
-                    </span>
-                    <span className="text-xs text-gray-400">
-                      {f.createdAt.toLocaleString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </span>
-                  </div>
-                  {f.comment && (
-                    <p className="text-sm text-gray-700 mt-1.5">{f.comment}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <FeedbackList entries={feedbackEntries} empty="Nothing yet. Put this code where people finish their visit." />
       )}
 
       {qr.isDynamic && stats.recent.length > 0 && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-5">
-          <div className="mb-3 flex items-center justify-between gap-4">
-            <h2 className="text-sm font-semibold text-gray-900">Recent scans</h2>
-            <a href={`/api/scans/export?id=${qr.id}`} className="text-sm font-semibold underline underline-offset-4">
-              Download all as CSV
+        <div className="card p-5 sm:p-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold">Latest scans</h2>
+            <a href={`/api/scans/export?id=${qr.id}`} className="link">
+              Download the full list
             </a>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full">
               <thead>
-                <tr className="text-left text-xs text-gray-500 uppercase tracking-wide">
-                  <th className="py-2 pr-4">Time</th>
-                  <th className="py-2 pr-4">Device</th>
-                  <th className="py-2 pr-4">OS</th>
-                  <th className="py-2 pr-4">Browser</th>
-                  <th className="py-2">Location</th>
+                <tr className="text-left text-gray-600">
+                  <th className="py-2 pr-6 font-bold">When</th>
+                  <th className="py-2 pr-6 font-bold">With</th>
+                  <th className="py-2 font-bold">Where</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {stats.recent.map((s) => (
-                  <tr key={s.id} className="text-gray-700">
-                    <td className="py-2 pr-4 whitespace-nowrap">
-                      {s.ts.toLocaleString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                  <tr key={s.id}>
+                    <td className="whitespace-nowrap py-3 pr-6">
+                      <LocalTime iso={s.ts.toISOString()} />
                     </td>
-                    <td className="py-2 pr-4 capitalize">{s.device ?? "—"}</td>
-                    <td className="py-2 pr-4">{s.os ?? "—"}</td>
-                    <td className="py-2 pr-4">{s.browser ?? "—"}</td>
-                    <td className="py-2">
-                      {[s.city, s.country].filter(Boolean).join(", ") || "—"}
-                    </td>
+                    <td className="whitespace-nowrap py-3 pr-6">{[s.os, s.browser].filter(Boolean).join(", ") || "Unknown"}</td>
+                    <td className="py-3">{[s.city, s.country].filter(Boolean).join(", ") || "Unknown"}</td>
                   </tr>
                 ))}
               </tbody>

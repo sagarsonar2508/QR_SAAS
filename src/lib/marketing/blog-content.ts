@@ -97,7 +97,7 @@ export const POSTS: BlogPost[] = [
         t: "ul",
         items: [
           "Upload the menu as a **PDF QR** — no website needed.",
-          "Or point a **Website QR** at your menu page / Zomato listing.",
+          "Or point a **Website QR** at your menu page / delivery app listing.",
           "Laminate the stickers; matte lamination scans better than glossy under warm restaurant lighting.",
         ],
       },
@@ -139,7 +139,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         t: "tip",
-        text: "QRVeda's Restaurant Suite builds all of this — per-table QRs, feedback and review codes, plus a print-ready A4 sheet — from four questions.",
+        text: "QRVeda can [make all of this in one go](/docs/business-sets): a code for each table, feedback and review codes, and a sheet to print.",
       },
     ],
   },
@@ -239,13 +239,13 @@ export const POSTS: BlogPost[] = [
       { t: "h2", text: "One code per channel = attribution" },
       {
         t: "p",
-        text: "Create separate QRs for the site board, the newspaper ad, the brochure and the broker network — all pointing at the same page. Your dashboard now shows **which channel produces scans**, which is the closest thing print gets to click-through analytics. That's how you decide whether the ₹2 lakh hoarding earned its keep.",
+        text: "Create separate QRs for the site board, the newspaper ad, the brochure and the broker network — all pointing at the same page. Your dashboard now shows **which channel produces scans**, which is the closest thing print gets to click-through analytics. That's how you decide whether the expensive billboard earned its keep.",
       },
       {
         t: "ul",
         items: [
-          "Site board → “Site Board — Whitefield” QR",
-          "Times of India ad → “TOI July” QR",
+          "Site board → “Site Board — Hill Street” QR",
+          "Newspaper ad → “Newspaper July” QR",
           "Brochure → “Brochure v3” QR",
           "Broker kit → “Channel partners” QR",
         ],
@@ -288,7 +288,7 @@ export const POSTS: BlogPost[] = [
       { t: "h2", text: "Price lists that update without reprints" },
       {
         t: "p",
-        text: "Point a **PDF QR** at your rate card. Festival packages, seasonal pricing, a new treatment — update the PDF and the framed QR at reception serves it instantly.",
+        text: "Point a **PDF QR** at your rate card. Holiday packages, seasonal pricing, a new treatment — update the PDF and the framed QR at reception serves it instantly.",
       },
       { t: "h2", text: "For clinics specifically" },
       {
@@ -472,8 +472,8 @@ export const POSTS: BlogPost[] = [
         t: "ol",
         items: [
           "Create a **Website QR** with your website as the default destination.",
-          "Open **Smart redirects → Device targeting**.",
-          "Paste your Play Store URL in Android and your App Store URL in iPhone/iOS.",
+          "Open **Open different links at different times** and find **By type of phone**.",
+          "Paste your Play Store URL in Android and your App Store URL in iPhone.",
           "Test with one Android phone and one iPhone before printing.",
         ],
       },

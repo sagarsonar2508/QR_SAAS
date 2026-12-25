@@ -72,7 +72,7 @@ export default function Prose({ blocks }: { blocks: Block[] }) {
             );
           case "p":
             return (
-              <p key={i} className="text-[15px] leading-7 text-gray-600">
+              <p key={i} className="text-base leading-7 text-gray-600">
                 <Inline text={b.text} />
               </p>
             );
@@ -80,7 +80,7 @@ export default function Prose({ blocks }: { blocks: Block[] }) {
             return (
               <ul key={i} className="space-y-2 pl-1">
                 {b.items.map((item, j) => (
-                  <li key={j} className="flex gap-2.5 text-[15px] leading-7 text-gray-600">
+                  <li key={j} className="flex gap-2.5 text-base leading-7 text-gray-600">
                     <span className="mt-[13px] w-1.5 h-1.5 rounded-full bg-brand-400 shrink-0" />
                     <span>
                       <Inline text={item} />
@@ -93,7 +93,7 @@ export default function Prose({ blocks }: { blocks: Block[] }) {
             return (
               <ol key={i} className="space-y-2 pl-1">
                 {b.items.map((item, j) => (
-                  <li key={j} className="flex gap-3 text-[15px] leading-7 text-gray-600">
+                  <li key={j} className="flex gap-3 text-base leading-7 text-gray-600">
                     <span className="mt-1 w-6 h-6 rounded-full bg-brand-50 text-brand-600 text-xs font-bold flex items-center justify-center shrink-0">
                       {j + 1}
                     </span>

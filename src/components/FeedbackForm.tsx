@@ -46,14 +46,14 @@ export default function FeedbackForm({
     return (
       <div className="text-center">
         <p className="text-4xl mb-3">🙏</p>
-        <h1 className="text-xl font-bold text-gray-900">Thank you!</h1>
+        <h1 className="sign-type text-2xl">Thank you!</h1>
         <p className="text-sm text-gray-500 mt-1 mb-6">
           Your feedback helps {businessName ?? "us"} improve.
         </p>
         {googleReviewUrl && (
           <a
             href={googleReviewUrl}
-            className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl px-5 py-3 text-sm font-semibold"
+            className="btn"
           >
             Leave us a Google review <ExternalLink className="w-4 h-4" />
           </a>
@@ -64,9 +64,9 @@ export default function FeedbackForm({
 
   return (
     <div>
-      <h1 className="text-xl font-bold text-gray-900 text-center">{question}</h1>
+      <h1 className="sign-type text-2xl text-center">{question}</h1>
       {businessName && (
-        <p className="text-sm text-gray-500 text-center mt-1">{businessName}</p>
+        <p className="text-gray-600 text-center mt-1">{businessName}</p>
       )}
 
       <div className="flex items-center justify-center gap-2 my-7">
@@ -80,7 +80,7 @@ export default function FeedbackForm({
             className="p-1"
           >
             <Star
-              className={`w-9 h-9 transition-colors ${
+              className={`w-10 h-10 transition-colors ${
                 (hover || rating) >= n
                   ? "fill-amber-400 text-amber-400"
                   : "text-gray-300"
@@ -96,7 +96,7 @@ export default function FeedbackForm({
         rows={3}
         maxLength={1000}
         placeholder="Tell us more (optional)"
-        className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+        className="field"
       />
 
       {error && <p className="text-sm text-red-600 mt-2 text-center">{error}</p>}
@@ -104,10 +104,10 @@ export default function FeedbackForm({
       <button
         onClick={submit}
         disabled={busy}
-        className="w-full mt-4 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2"
+        className="btn mt-4 w-full"
       >
         {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-        Submit feedback
+        Send
       </button>
     </div>
   );

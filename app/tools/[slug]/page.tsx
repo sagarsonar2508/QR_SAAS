@@ -50,26 +50,26 @@ export default async function ToolPage({ params }: Props) {
         ]}
       />
       <div className="mx-auto max-w-5xl px-4 pb-16 pt-7 sm:pt-12">
-        <h1 className="sign-type text-4xl sm:text-5xl">{tool.h1}</h1>
-        <p className="mb-6 mt-3 max-w-2xl text-lg">{tool.intro}</p>
+        <h1 className="sign-type text-3xl sm:text-5xl">{tool.h1}</h1>
+        <p className="mb-6 mt-3 max-w-2xl text-lg text-gray-600">{tool.intro}</p>
         <QrMaker start={tool.maker} only signedIn={Boolean(user)} />
 
-        <div className="mt-14 grid gap-12 md:grid-cols-2">
-          <section>
+        <div className="mt-14 grid gap-5 md:grid-cols-2">
+          <section className="card p-6 sm:p-8">
             <h2 className="sign-type mb-4 text-2xl">How to do it</h2>
-            <ol className="list-decimal space-y-3 pl-5 leading-7 marker:font-bold">
+            <ol className="list-decimal space-y-3 pl-5 leading-7 marker:font-bold marker:text-brand-600">
               {tool.steps.map((s) => (
                 <li key={s}>{s}</li>
               ))}
             </ol>
           </section>
-          <section>
+          <section className="card p-6 sm:p-8">
             <h2 className="sign-type mb-4 text-2xl">Worth knowing</h2>
             <dl className="space-y-4 leading-7">
               {tool.tips.map((t) => (
                 <div key={t.title}>
                   <dt className="font-bold">{t.title}</dt>
-                  <dd className="text-[#44423a]">{t.text}</dd>
+                  <dd className="text-gray-600">{t.text}</dd>
                 </div>
               ))}
             </dl>
@@ -77,7 +77,7 @@ export default async function ToolPage({ params }: Props) {
         </div>
 
         {editable && (
-          <section className="mt-14 bg-sign p-6 sm:p-8">
+          <section className="mt-5 rounded-2xl bg-mint p-6 sm:p-8">
             <h2 className="sign-type text-2xl">Might it change after you print?</h2>
             <p className="mt-2 max-w-2xl leading-7">
               Fill in the maker above and press “Make it editable, free”. You can change where the printed code goes and
@@ -96,7 +96,7 @@ export default async function ToolPage({ params }: Props) {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {TOOLS.filter((t) => t.slug !== tool.slug).map((t) => (
               <li key={t.slug}>
-                <Link href={`/tools/${t.slug}`} className="font-semibold underline underline-offset-4">
+                <Link href={`/tools/${t.slug}`} className="link">
                   {t.name}
                 </Link>
               </li>

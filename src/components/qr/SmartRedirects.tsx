@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  CalendarClock,
   ChevronDown,
   Monitor,
   MoonStar,
@@ -80,35 +79,36 @@ export function rulesFromDraft(draft: DraftRules): RedirectRules | null {
 
 function guessTimezone(): string {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_TIMEZONE;
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   } catch {
-    return DEFAULT_TIMEZONE;
+    return "UTC";
   }
 }
 
 const COMMON_TIMEZONES = [
-  "Asia/Kolkata",
-  "Asia/Dubai",
-  "Asia/Singapore",
-  "Asia/Tokyo",
-  "Europe/London",
-  "Europe/Berlin",
   "America/New_York",
   "America/Chicago",
   "America/Los_Angeles",
+  "America/Sao_Paulo",
+  "Europe/London",
+  "Europe/Berlin",
+  "Africa/Johannesburg",
+  "Asia/Dubai",
+  "Asia/Kolkata",
+  "Asia/Singapore",
+  "Asia/Tokyo",
   "Australia/Sydney",
   "UTC",
 ];
 
 const DEVICE_META: { key: DeviceKey; label: string; icon: React.ReactNode; hint: string }[] = [
-  { key: "android", label: "Android", icon: <Smartphone className="w-4 h-4" />, hint: "e.g. Play Store link" },
-  { key: "ios", label: "iPhone / iOS", icon: <Smartphone className="w-4 h-4" />, hint: "e.g. App Store link" },
-  { key: "tablet", label: "Tablet / iPad", icon: <Tablet className="w-4 h-4" />, hint: "optional" },
-  { key: "desktop", label: "Desktop", icon: <Monitor className="w-4 h-4" />, hint: "e.g. your website" },
+  { key: "android", label: "Android", icon: <Smartphone className="w-4 h-4" />, hint: "Google Play link" },
+  { key: "ios", label: "iPhone", icon: <Smartphone className="w-4 h-4" />, hint: "App Store link" },
+  { key: "tablet", label: "Tablet or iPad", icon: <Tablet className="w-4 h-4" />, hint: "" },
+  { key: "desktop", label: "Computer", icon: <Monitor className="w-4 h-4" />, hint: "Your website" },
 ];
 
-const inputCls =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500";
+const inputCls = "field";
 
 function isOvernight(r: DraftScheduleRule) {
   return r.start && r.end && r.end <= r.start;
@@ -144,47 +144,37 @@ export default function SmartRedirects({
   }, [value.timezone]);
 
   return (
-    <div className="border border-gray-200 rounded-xl overflow-hidden">
+    <div className="rounded-2xl bg-gray-50 overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-2.5 px-4 py-3 bg-gray-50/70 hover:bg-gray-50 text-left"
+        className="w-full flex cursor-pointer items-center gap-3 p-4 sm:p-5 text-left"
       >
-        <span className="bg-brand-500 text-white rounded-lg p-1.5">
-          <CalendarClock className="w-4 h-4" />
-        </span>
         <span className="flex-1">
-          <span className="block text-sm font-semibold text-gray-900">
-            Smart redirects
-            <span className="ml-2 bg-brand-600 text-white text-[10px] font-bold rounded-full px-2 py-0.5 align-middle">
-              ADVANCED
-            </span>
-          </span>
-          <span className="block text-xs text-gray-500 mt-0.5">
-            Send scanners to different links by time of day or device
-          </span>
+          <span className="block font-bold text-brand-700">Open different links at different times (optional)</span>
+          <span className="mt-0.5 block text-gray-600">Lunch menu by day, dinner menu at night</span>
         </span>
         {activeCount > 0 && (
-          <span className="bg-brand-100 text-brand-700 text-xs font-semibold rounded-full px-2 py-0.5">
-            {activeCount} active
+          <span className="bg-brand-100 text-brand-700 text-sm font-bold rounded-full px-3 py-1">
+            {activeCount} set
           </span>
         )}
         <ChevronDown
-          className={`w-4 h-4 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`w-5 h-5 text-brand-600 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open && (
-        <div className="p-4 space-y-6 border-t border-gray-100">
+        <div className="space-y-8 p-4 pt-1 sm:p-5 sm:pt-1">
           {/* ── Day & time schedule ─────────────────────────────── */}
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-sm font-semibold text-gray-900">Day &amp; time schedule</p>
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+              <p className="font-bold">By day and time</p>
               <select
                 value={value.timezone}
                 onChange={(e) => set({ timezone: e.target.value })}
-                className="text-xs text-gray-600 border border-gray-200 rounded-lg px-2 py-1 bg-white"
-                title="Timezone the schedule runs in"
+                className="rounded-lg bg-white px-3 py-2 text-sm text-gray-700"
+                aria-label="Time zone"
               >
                 {timezones.map((tz) => (
                   <option key={tz} value={tz}>
@@ -193,31 +183,30 @@ export default function SmartRedirects({
                 ))}
               </select>
             </div>
-            <p className="text-xs text-gray-500 mb-3">
-              While a rule is active, scans go to its URL. Outside every rule, scans
-              go to the normal destination. An end time earlier than the start rolls
-              into the next day — e.g. <b>18:00 → 02:00</b> runs until 2 AM.
+            <p className="mb-4 text-gray-600">
+              At these times the code opens the link you give here. The rest of the time it opens the normal one.
             </p>
 
             <div className="space-y-3">
               {value.schedule.map((rule, i) => (
-                <div key={i} className="rounded-lg border border-gray-200 p-3 space-y-2.5 bg-white">
+                <div key={i} className="space-y-4 rounded-2xl bg-white p-4 shadow-soft">
                   <div className="flex items-center gap-2">
                     <input
                       value={rule.label}
                       onChange={(e) => setRule(i, { label: e.target.value })}
-                      placeholder={`Rule ${i + 1} — e.g. "Dinner menu"`}
-                      className="flex-1 text-sm font-medium text-gray-800 bg-transparent border-0 border-b border-dashed border-gray-200 focus:border-brand-400 focus:outline-none px-0 py-1"
+                      aria-label="Name for this time"
+                      placeholder="Dinner menu"
+                      className="field min-w-0 flex-1"
                     />
                     <button
                       type="button"
                       onClick={() =>
                         set({ schedule: value.schedule.filter((_, idx) => idx !== i) })
                       }
-                      className="text-gray-400 hover:text-red-500 p-1"
-                      title="Remove rule"
+                      className="rounded-full p-3 text-red-700 hover:bg-red-50"
+                      aria-label="Remove this time"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-5 h-5" />
                     </button>
                   </div>
 
@@ -235,10 +224,10 @@ export default function SmartRedirects({
                                 : [...rule.days, dayIdx].sort(),
                             })
                           }
-                          className={`w-9 h-8 rounded-lg text-xs font-semibold border transition-colors ${
+                          className={`h-11 w-12 rounded-full text-sm font-bold transition-colors ${
                             on
-                              ? "bg-brand-600 border-brand-600 text-white"
-                              : "bg-gray-50 border-gray-200 text-gray-500 hover:border-brand-300"
+                              ? "bg-brand-600 text-white"
+                              : "bg-gray-100 text-gray-600 hover:bg-brand-100"
                           }`}
                         >
                           {d}
@@ -252,7 +241,7 @@ export default function SmartRedirects({
                           days: rule.days.length === 7 ? [] : [0, 1, 2, 3, 4, 5, 6],
                         })
                       }
-                      className="h-8 px-2.5 rounded-lg text-xs font-medium border border-gray-200 text-gray-500 hover:border-brand-300"
+                      className="h-11 rounded-full px-4 text-sm font-bold text-brand-700 hover:bg-brand-50"
                     >
                       {rule.days.length === 7 ? "Clear" : "Every day"}
                     </button>
@@ -260,7 +249,7 @@ export default function SmartRedirects({
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] font-medium text-gray-500 mb-0.5">
+                      <label className="mb-1 block font-bold">
                         From
                       </label>
                       <input
@@ -271,7 +260,7 @@ export default function SmartRedirects({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-gray-500 mb-0.5">
+                      <label className="mb-1 block font-bold">
                         Until
                       </label>
                       <input
@@ -283,21 +272,21 @@ export default function SmartRedirects({
                     </div>
                   </div>
                   {isOvernight(rule) && (
-                    <p className="flex items-center gap-1.5 text-[11px] text-brand-600">
+                    <p className="flex items-center gap-1.5 text-sm text-brand-700">
                       <MoonStar className="w-3.5 h-3.5" />
-                      Runs past midnight — ends at {rule.end} the next day
+                      Ends at {rule.end} the next day
                     </p>
                   )}
 
                   <div>
-                    <label className="block text-[11px] font-medium text-gray-500 mb-0.5">
-                      Redirect to
+                    <label className="mb-1 block font-bold">
+                      Open this link
                     </label>
                     <input
                       type="url"
                       value={rule.url}
                       onChange={(e) => setRule(i, { url: e.target.value })}
-                      placeholder="https://example.com/dinner-menu"
+                      placeholder="yourwebsite.com/dinner"
                       className={inputCls}
                     />
                   </div>
@@ -316,25 +305,21 @@ export default function SmartRedirects({
                     ],
                   })
                 }
-                className="mt-2.5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-800"
+                className="btn-soft btn-sm mt-4"
               >
-                <Plus className="w-4 h-4" /> Add time rule
+                <Plus className="w-5 h-5" /> Add a time
               </button>
             )}
           </div>
 
           {/* ── Device targeting ────────────────────────────────── */}
           <div>
-            <p className="text-sm font-semibold text-gray-900 mb-1">Device targeting</p>
-            <p className="text-xs text-gray-500 mb-3">
-              Perfect for app downloads: send Android to the Play Store, iPhone to the
-              App Store. Leave a device empty to use the normal destination. Device
-              rules win over the time schedule.
-            </p>
+            <p className="mb-1 font-bold">By type of phone</p>
+            <p className="mb-4 text-gray-600">Leave a box empty to open the normal link. These win over the times above.</p>
             <div className="grid sm:grid-cols-2 gap-2.5">
               {DEVICE_META.map((d) => (
                 <div key={d.key}>
-                  <label className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500 mb-0.5">
+                  <label className="flex items-center gap-2 mb-1 font-bold">
                     {d.icon} {d.label}
                   </label>
                   <input

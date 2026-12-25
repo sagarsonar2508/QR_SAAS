@@ -3,149 +3,79 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ImagePlus, Loader2, X } from "lucide-react";
-import {
-  QR_TYPES,
-  buildStaticContent,
-  type FieldDef,
-} from "@/lib/qr-types";
-import {
-  MODULE_SHAPES,
-  SHAPE_LABELS,
-  renderHalftoneQrSvg,
-  renderQrSvg,
-} from "@/lib/qr-render";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { GOALS } from "@/lib/goals";
+import { QR_TYPES, buildStaticContent } from "@/lib/qr-types";
+import { MODULE_SHAPES, SHAPE_LABELS, renderHalftoneQrSvg, renderQrSvg } from "@/lib/qr-render";
 import { clearDraft, readDraft, saveDraft } from "@/lib/qr-draft";
-import { uploadFile as sendFile } from "@/lib/upload-client";
-import FileField from "./FileField";
-import TypeIcon from "./TypeIcon";
-import SmartRedirects, {
-  draftFromRules,
-  rulesFromDraft,
-  type DraftRules,
-} from "./SmartRedirects";
+import { typeLook } from "@/components/site/looks";
+import Tile from "@/components/site/Tile";
+import PictureField, { type Picture } from "./PictureField";
+import SmartRedirects, { draftFromRules, rulesFromDraft, type DraftRules } from "./SmartRedirects";
+import TypeFields from "./TypeFields";
 
-const EC_LEVELS = [
-  { value: "L", label: "L — smallest" },
-  { value: "M", label: "M — standard" },
-  { value: "Q", label: "Q — robust" },
-  { value: "H", label: "H — max (use with logos/print)" },
-];
-
-const asDataUrl = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(new Error("Could not read that picture."));
-    reader.readAsDataURL(file);
-  });
+/** A photo and a PDF are the same goal, so an old ?type=image link still works. */
+const goalOf = (key?: string) => (key === "image" ? "pdf" : key && Object.hasOwn(GOALS, key) ? key : null);
 
 export default function NewQrWizard({
   appUrl,
   initialType,
   useDraft = false,
+  hide = [],
 }: {
   appUrl: string;
   initialType?: string;
   /** Pick up the code this person started on the public maker. */
   useDraft?: boolean;
+  hide?: string[];
 }) {
   const router = useRouter();
-  const [type, setType] = useState<string | null>(
-    initialType && Object.hasOwn(QR_TYPES, initialType) ? initialType : null
-  );
+  const [goal, setGoal] = useState<string | null>(goalOf(initialType));
   const [name, setName] = useState("");
   const [payload, setPayload] = useState<Record<string, string>>({});
-  const [fgColor, setFgColor] = useState("#111827");
-  const [bgColor, setBgColor] = useState("#FFFFFF");
-  const [ecLevel, setEcLevel] = useState("M");
-  const [shape, setShape] = useState("square");
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
-  const [blendUrl, setBlendUrl] = useState<string | null>(null);
-  const [blendDataUrl, setBlendDataUrl] = useState<string | null>(null);
-  const [blendUploading, setBlendUploading] = useState(false);
+  const [fgColor, setFgColor] = useState("#1f2d27");
+  const [bgColor, setBgColor] = useState("#ffffff");
+  const [shape, setShape] = useState("rounded");
+  const [logo, setLogo] = useState<Picture | null>(null);
+  const [photo, setPhoto] = useState<Picture | null>(null);
   const [rules, setRules] = useState<DraftRules>(() => draftFromRules(null));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [logoUploading, setLogoUploading] = useState(false);
 
+  // A menu is stored as a PDF or as a picture, whichever was uploaded.
+  const type =
+    goal === "pdf" && payload.fileUrl && !payload.fileUrl.endsWith(".pdf") ? "image" : goal ? GOALS[goal].type : null;
   const def = type ? QR_TYPES[type] : null;
 
   // localStorage only exists in the browser, so this can't be initial state.
   useEffect(() => {
     if (!useDraft) return;
     const draft = readDraft();
-    if (!draft || !Object.hasOwn(QR_TYPES, draft.type)) return;
-    setType(draft.type);
+    const next = goalOf(draft?.type);
+    if (!draft || !next) return;
+    setGoal(next);
     setName(draft.name);
     setPayload(draft.payload);
     if (draft.shape) setShape(draft.shape);
     if (draft.fgColor) setFgColor(draft.fgColor);
   }, [useDraft]);
 
-  // Live preview: dynamic QRs encode the (future) short URL, so a placeholder
-  // code is representative; static QRs encode real payload content.
-  const previewContent = useMemo(() => {
-    if (!def || !type) return null;
-    if (!def.isStatic) return `${appUrl}/Ab8K29x`;
-    return buildStaticContent(type, payload) || `${appUrl}`;
-  }, [def, type, payload, appUrl]);
-
+  // An editable code holds its future short link, so a stand-in looks the same.
   const previewSvg = useMemo(() => {
-    if (!previewContent) return null;
+    if (!def || !type) return null;
+    const content = def.isStatic ? buildStaticContent(type, payload) || appUrl : `${appUrl}/Ab8K29x`;
+    const look = { fg: fgColor, bg: bgColor, logoDataUrl: logo?.dataUrl ?? null, size: 480 };
     try {
-      if (blendDataUrl) {
-        return renderHalftoneQrSvg(previewContent, {
-          imageDataUrl: blendDataUrl,
-          fg: fgColor,
-          bg: bgColor,
-          logoDataUrl,
-          size: 480,
-        });
-      }
-      return renderQrSvg(previewContent, {
-        fg: fgColor,
-        bg: bgColor,
-        ecLevel,
-        shape,
-        logoDataUrl,
-        size: 480,
-      });
+      return photo
+        ? renderHalftoneQrSvg(content, { ...look, imageDataUrl: photo.dataUrl })
+        : renderQrSvg(content, { ...look, ecLevel: "M", shape });
     } catch {
       return null;
     }
-  }, [previewContent, fgColor, bgColor, ecLevel, shape, logoDataUrl, blendDataUrl]);
-
-  async function uploadBlendImage(file: File) {
-    setBlendUploading(true);
-    setError(null);
-    try {
-      setBlendUrl(await sendFile(file));
-      // Inlined as a data URL because the preview SVG can't load outside files.
-      setBlendDataUrl(await asDataUrl(file));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBlendUploading(false);
-    }
-  }
-
-  async function uploadLogo(file: File) {
-    setLogoUploading(true);
-    setError(null);
-    try {
-      setLogoUrl(await sendFile(file));
-      // Inlined as a data URL because the preview SVG can't load outside files.
-      setLogoDataUrl(await asDataUrl(file));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLogoUploading(false);
-    }
-  }
+  }, [def, type, payload, appUrl, fgColor, bgColor, shape, logo, photo]);
 
   async function onCreate() {
+    if (!goal || !type) return;
     setError(null);
     setSaving(true);
     const res = await fetch("/api/qrcodes", {
@@ -153,371 +83,168 @@ export default function NewQrWizard({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         type,
-        name: name.trim() || `${def!.label} code`,
+        name: name.trim() || (goal === "review" ? "Google reviews" : QR_TYPES[type].label),
         payload,
         fgColor,
         bgColor,
-        ecLevel,
+        ecLevel: "M",
         shape,
-        logoUrl,
-        blendImageUrl: blendUrl,
+        logoUrl: logo?.url ?? null,
+        blendImageUrl: photo?.url ?? null,
         redirectRules: rulesFromDraft(rules),
       }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setError(data.error ?? "Something went wrong");
+    }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
+    if (!res?.ok) {
+      setError(data?.error ?? "That didn't work. Try again.");
       setSaving(false);
       // They have to leave this page to confirm their email or upgrade.
-      if (type && (data.needsVerification || data.upgrade)) {
-        saveDraft({ type, name, payload, shape, fgColor });
-      }
+      if (data?.needsVerification || data?.upgrade) saveDraft({ type, name, payload, shape, fgColor });
       return;
     }
     clearDraft();
     router.push(`/qrcodes/${data.id}`);
   }
 
-  if (!type) {
+  if (!goal || !type || !def) {
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Create a QR code</h1>
-        <p className="text-sm text-gray-500 mb-6">What should happen when it&apos;s scanned?</p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {Object.entries(QR_TYPES).map(([key, t]) => (
-            <button
-              key={key}
-              onClick={() => {
-                setType(key);
-                setPayload(key === "wifi" ? { encryption: "WPA" } : {});
-              }}
-              className="bg-white rounded-2xl border border-gray-200 hover:border-brand-400 hover:shadow-sm p-4 text-left transition-all"
-            >
-              <span className="inline-flex bg-brand-50 text-brand-600 rounded-lg p-2 mb-2">
-                <TypeIcon type={key} className="w-5 h-5" />
-              </span>
-              <p className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-                {t.label}
-                {t.isStatic && (
-                  <span className="bg-amber-50 text-amber-700 text-[10px] font-medium rounded px-1.5 py-0.5">
-                    STATIC
+        <h1 className="sign-type text-3xl">What should people be able to do?</h1>
+        <p className="mb-6 mt-1 text-gray-600">Pick one. You can make another code later.</p>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {Object.entries(GOALS)
+            .filter(([key]) => !hide.includes(key))
+            .map(([key, g]) => (
+              <li key={key}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGoal(key);
+                    setPayload(key === "wifi" ? { encryption: "WPA" } : {});
+                    setError(null);
+                  }}
+                  className="card flex h-full w-full cursor-pointer items-center gap-4 p-4 text-left sm:p-5"
+                >
+                  <Tile {...typeLook(key)} />
+                  <span>
+                    <span className="block text-lg font-bold leading-snug">{g.goal}</span>
+                    <span className="text-gray-600">{g.line}</span>
                   </span>
-                )}
-              </p>
-              <p className="text-xs text-gray-500 mt-0.5">{t.description}</p>
-            </button>
-          ))}
+                </button>
+              </li>
+            ))}
+        </ul>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <Link href="/sets/new" className="rounded-2xl bg-mint p-5 hover:bg-brand-100">
+            <span className="block text-lg font-bold">Set up my whole business</span>
+            <span className="text-gray-600">A code for every table, room or counter</span>
+          </Link>
+          <Link href="/qrcodes/bulk" className="rounded-2xl bg-mint p-5 hover:bg-brand-100">
+            <span className="block text-lg font-bold">Make many at once</span>
+            <span className="text-gray-600">Paste a list from a spreadsheet</span>
+          </Link>
         </div>
-        <p className="mt-6">
-          <Link href="/qrcodes/bulk" className="font-semibold underline underline-offset-4">Make many at once from a spreadsheet</Link>
-        </p>
-        <p className="text-xs text-gray-600 mt-4">
-          Static QR codes (UPI, WiFi, Contact Card) hold the details in the code itself. They
-          work without our server but can&apos;t be edited after printing and don&apos;t track scans.
-          All other types are dynamic: change the destination anytime.
-        </p>
       </div>
     );
   }
 
+  const { goal: title, hint } = GOALS[goal];
+
   return (
     <div>
       <button
-        onClick={() => setType(null)}
-        className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900 mb-4"
+        type="button"
+        onClick={() => setGoal(null)}
+        className="mb-5 inline-flex cursor-pointer items-center gap-1.5 font-bold text-gray-600 hover:text-ink"
       >
-        <ArrowLeft className="w-4 h-4" /> All types
+        <ArrowLeft className="h-5 w-5" /> Pick something else
       </button>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2.5">
-        <span className="bg-brand-50 text-brand-600 rounded-lg p-2">
-          <TypeIcon type={type} className="w-5 h-5" />
-        </span>
-        New {def!.label} QR code
+      <h1 className="sign-type mb-6 flex items-center gap-4 text-2xl sm:text-3xl">
+        <Tile {...typeLook(goal)} /> {title}
       </h1>
 
-      <div className="grid lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-gray-200 p-6 space-y-4">
-          {error && (
-            <div className="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2">
-              {error}
-            </div>
-          )}
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <div className="card space-y-6 p-5 sm:p-8 lg:col-span-3">
+          <TypeFields
+            type={type}
+            payload={payload}
+            onChange={(key, value) => setPayload((p) => ({ ...p, [key]: value }))}
+            onError={setError}
+            hint={hint}
+            menuFiles={goal === "pdf"}
+          />
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Name (optional, only you see this)
+            <label htmlFor="code-name" className="mb-1.5 block font-bold">
+              Name this code (optional)
             </label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={`e.g. ${def!.label} — front counter`}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-            />
+            <input id="code-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Front counter" className="field" />
+            <p className="mt-1.5 text-sm text-gray-600">Only for you, to find it later.</p>
           </div>
 
-          {def!.fields.map((field) => (
-            <div key={field.key}>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                {field.label}
-                {field.required && <span className="text-red-500"> *</span>}
-              </label>
-              {field.input === "textarea" ? (
-                <textarea
-                  value={payload[field.key] ?? ""}
-                  onChange={(e) =>
-                    setPayload((p) => ({ ...p, [field.key]: e.target.value }))
-                  }
-                  rows={3}
-                  placeholder={field.placeholder}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              ) : field.input === "select" ? (
-                <select
-                  value={payload[field.key] ?? field.options?.[0]?.value}
-                  onChange={(e) =>
-                    setPayload((p) => ({ ...p, [field.key]: e.target.value }))
-                  }
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                >
-                  {field.options?.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
+          <details className="rounded-2xl bg-gray-50 p-4 sm:p-5">
+            <summary className="cursor-pointer font-bold text-brand-700">Change how it looks (optional)</summary>
+            <div className="mt-5 space-y-6">
+              <div className={photo ? "pointer-events-none opacity-40" : ""}>
+                <p className="mb-2 font-bold">Shape</p>
+                <div role="group" aria-label="Shape" className="flex flex-wrap gap-2">
+                  {MODULE_SHAPES.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      aria-pressed={shape === s}
+                      onClick={() => setShape(s)}
+                      className={`cursor-pointer rounded-full px-4 py-2 text-base font-bold ${
+                        shape === s ? "bg-brand-600 text-white" : "bg-white text-gray-700 hover:bg-brand-100"
+                      }`}
+                    >
+                      {SHAPE_LABELS[s]}
+                    </button>
                   ))}
-                </select>
-              ) : field.input === "file" ? (
-                <FileField
-                  value={payload[field.key]}
-                  accept={field.accept}
-                  onUploaded={(url) => setPayload((p) => ({ ...p, [field.key]: url }))}
-                  onError={setError}
-                />
-              ) : (
-                <input
-                  type={field.input}
-                  value={payload[field.key] ?? ""}
-                  onChange={(e) =>
-                    setPayload((p) => ({ ...p, [field.key]: e.target.value }))
-                  }
-                  placeholder={field.placeholder}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              )}
-              {field.hint && <p className="mt-1 text-xs text-gray-600">{field.hint}</p>}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-6">
+                <label className="font-bold">
+                  <span className="mb-1.5 block">Code colour</span>
+                  <input type="color" value={fgColor} onChange={(e) => setFgColor(e.target.value)} className="h-12 w-24 cursor-pointer rounded-xl bg-white p-1" />
+                </label>
+                <label className="font-bold">
+                  <span className="mb-1.5 block">Background</span>
+                  <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} className="h-12 w-24 cursor-pointer rounded-xl bg-white p-1" />
+                </label>
+              </div>
+              <PictureField title="Logo" text="Sits in the middle of the code" value={logo} onChange={setLogo} onError={setError} />
+              <PictureField title="Photo" text="Blends a picture into the whole code" value={photo} onChange={setPhoto} onError={setError} />
+              {photo && <p className="text-sm text-gray-600">Scan it with your own phone before you print a lot of them.</p>}
             </div>
-          ))}
+          </details>
 
-          {!def!.isStatic && type !== "feedback" && type !== "app" && (
-            <SmartRedirects value={rules} onChange={setRules} />
+          {!def.isStatic && type !== "feedback" && type !== "app" && <SmartRedirects value={rules} onChange={setRules} />}
+
+          {error && (
+            <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 font-bold text-red-800">
+              {error}
+            </p>
           )}
-
-          <div className="pt-2">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Photo QR{" "}
-              <span className="ml-1 bg-brand-600 text-white text-[10px] font-bold rounded-full px-2 py-0.5 align-middle">
-                NEW
-              </span>
-            </label>
-            {blendUrl ? (
-              <div className="flex items-center gap-3 border border-gray-200 rounded-lg px-3 py-2.5">
-                {blendDataUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={blendDataUrl}
-                    alt="Blend"
-                    className="w-8 h-8 rounded object-cover"
-                  />
-                )}
-                <span className="text-sm text-gray-600 flex-1">
-                  Photo blended into the QR ✓
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBlendUrl(null);
-                    setBlendDataUrl(null);
-                  }}
-                  className="text-gray-400 hover:text-red-500"
-                  title="Remove photo"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <label className="flex items-center gap-3 border border-dashed border-gray-300 rounded-lg px-4 py-3 cursor-pointer hover:border-brand-400">
-                {blendUploading ? (
-                  <Loader2 className="w-5 h-5 text-brand-500 animate-spin" />
-                ) : (
-                  <ImagePlus className="w-5 h-5 text-gray-400" />
-                )}
-                <span className="text-sm text-gray-600">
-                  Blend a photo into the QR itself (your dish, product, storefront…)
-                </span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) uploadBlendImage(f);
-                  }}
-                />
-              </label>
-            )}
-            {blendUrl && (
-              <p className="text-xs text-gray-400 mt-1.5">
-                Photo mode uses maximum error correction and overrides the shape
-                setting. Always test-scan before a big print run.
-              </p>
-            )}
-          </div>
-
-          <div className={blendUrl ? "opacity-40 pointer-events-none" : ""}>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Shape</label>
-            <div className="grid grid-cols-3 gap-2">
-              {MODULE_SHAPES.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setShape(s)}
-                  className={`text-sm font-medium rounded-lg px-3 py-2 border transition-colors ${
-                    shape === s
-                      ? "bg-gray-900 text-white border-gray-900"
-                      : "bg-gray-50 border-gray-200 text-gray-700 hover:border-brand-300"
-                  }`}
-                >
-                  {SHAPE_LABELS[s]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Logo (optional)
-            </label>
-            {logoUrl ? (
-              <div className="flex items-center gap-3 border border-gray-200 rounded-lg px-3 py-2.5">
-                {logoDataUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={logoDataUrl}
-                    alt="Logo"
-                    className="w-8 h-8 rounded object-contain"
-                  />
-                )}
-                <span className="text-sm text-gray-600 flex-1">Logo added ✓</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLogoUrl(null);
-                    setLogoDataUrl(null);
-                  }}
-                  className="text-gray-400 hover:text-red-500"
-                  title="Remove logo"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <label className="flex items-center gap-3 border border-dashed border-gray-300 rounded-lg px-4 py-3 cursor-pointer hover:border-brand-400">
-                {logoUploading ? (
-                  <Loader2 className="w-5 h-5 text-brand-500 animate-spin" />
-                ) : (
-                  <ImagePlus className="w-5 h-5 text-gray-400" />
-                )}
-                <span className="text-sm text-gray-600">
-                  Add your logo to the center (PNG/JPG)
-                </span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) uploadLogo(f);
-                  }}
-                />
-              </label>
-            )}
-            {logoUrl && (
-              <p className="text-xs text-gray-400 mt-1.5">
-                Error correction is raised to H automatically so the QR stays
-                scannable with a logo.
-              </p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 pt-2">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Color</label>
-              <input
-                type="color"
-                value={fgColor}
-                onChange={(e) => setFgColor(e.target.value)}
-                className="w-full h-9 rounded-lg border border-gray-300 cursor-pointer"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Background
-              </label>
-              <input
-                type="color"
-                value={bgColor}
-                onChange={(e) => setBgColor(e.target.value)}
-                className="w-full h-9 rounded-lg border border-gray-300 cursor-pointer"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Error correction
-              </label>
-              <select
-                value={ecLevel}
-                onChange={(e) => setEcLevel(e.target.value)}
-                className="w-full h-9 rounded-lg border border-gray-300 px-2 text-sm bg-white"
-              >
-                {EC_LEVELS.map((l) => (
-                  <option key={l.value} value={l.value}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <button
-            onClick={onCreate}
-            disabled={saving}
-            className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2 mt-2"
-          >
-            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-            Create QR code
+          <button type="button" onClick={onCreate} disabled={saving} className="btn w-full text-lg">
+            {saving && <Loader2 className="h-5 w-5 animate-spin" />}
+            Make my code
           </button>
         </div>
 
-        <div className="lg:col-span-2">
-          <div className="bg-white rounded-2xl border border-gray-200 p-6 sticky top-6 text-center">
-            <p className="text-sm font-semibold text-gray-900 mb-3">Live preview</p>
-            {previewSvg ? (
-              <div
-                className="w-56 h-56 mx-auto rounded-lg border border-gray-100 overflow-hidden [&>svg]:w-full [&>svg]:h-full"
-                dangerouslySetInnerHTML={{ __html: previewSvg }}
-              />
-            ) : (
-              <div className="w-56 h-56 mx-auto rounded-lg bg-gray-50 border border-gray-100" />
-            )}
-            {!def!.isStatic && (
-              <p className="text-xs text-gray-400 mt-3">
-                Your QR will point to a short link like{" "}
-                <code className="text-gray-600">
-                  {appUrl.replace(/^https?:\/\//, "")}/Ab8K29x
-                </code>{" "}
-                — you can change where it goes anytime, even after printing.
-              </p>
-            )}
-          </div>
+        <div className="rounded-2xl bg-mint p-6 text-center lg:sticky lg:top-8 lg:col-span-2">
+          <p className="mb-4 text-lg font-bold">Your code</p>
+          {previewSvg && (
+            <div
+              className="mx-auto h-56 w-56 overflow-hidden rounded-2xl bg-white shadow-soft [&>svg]:h-full [&>svg]:w-full"
+              dangerouslySetInnerHTML={{ __html: previewSvg }}
+            />
+          )}
+          <p className="mx-auto mt-4 max-w-72 text-gray-600">
+            {def.isStatic
+              ? "Check the details well. This kind of code can't be changed after you print it, and scans aren't counted."
+              : "You can change what it opens at any time, even after you print it."}
+          </p>
         </div>
       </div>
     </div>

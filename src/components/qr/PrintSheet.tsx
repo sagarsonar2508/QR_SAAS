@@ -15,9 +15,12 @@ const LAYOUTS = {
 type Layout = keyof typeof LAYOUTS;
 
 const LOOKS = {
-  yellow: { label: "Yellow", bg: "#ffd400", fg: "#161613" },
-  black: { label: "Black", bg: "#161613", fg: "#ffffff" },
-  white: { label: "White, saves ink", bg: "#ffffff", fg: "#161613" },
+  green: { label: "Green", bg: "#1f7556", fg: "#ffffff" },
+  mint: { label: "Light green", bg: "#d9eee5", fg: "#1f2d27" },
+  yellow: { label: "Yellow", bg: "#ffd84d", fg: "#1f2d27" },
+  blue: { label: "Blue", bg: "#1d4f91", fg: "#ffffff" },
+  black: { label: "Black", bg: "#1f2d27", fg: "#ffffff" },
+  white: { label: "White, saves ink", bg: "#ffffff", fg: "#1f2d27" },
 } as const;
 type Look = keyof typeof LOOKS;
 
@@ -26,13 +29,13 @@ export default function PrintSheet({
   words: firstWords,
   back,
 }: {
-  codes: { id: string; name: string; type: string }[];
+  codes: { id: string; name: string; type: string; /** Used instead of the shared words. */ words?: string }[];
   words: string;
   back: string;
 }) {
   const many = codes.length > 1;
   const [layout, setLayout] = useState<Layout>(many ? "sticker" : "stand");
-  const [look, setLook] = useState<Look>("yellow");
+  const [look, setLook] = useState<Look>("green");
   const [words, setWords] = useState(firstWords);
   const [names, setNames] = useState(many);
   const [copies, setCopies] = useState(true);
@@ -47,52 +50,51 @@ export default function PrintSheet({
   );
   const wide = layout === "stand";
 
-  const field = "border-2 border-ink bg-white px-3 py-2 text-base";
   return (
-    <div className="min-h-screen bg-[#e9e6d9] print:min-h-0 print:bg-white">
+    <div className="min-h-screen bg-gray-100 print:min-h-0 print:bg-white">
       <style>{`@page{size:A4;margin:10mm}@media print{html,body{background:#fff}}`}</style>
 
-      <div className="border-b-2 border-ink bg-white print:hidden">
+      <div className="bg-white shadow-soft print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-end gap-4 px-4 py-4">
-          <Link href={back} className="w-full text-sm font-semibold underline underline-offset-4">
+          <Link href={back} className="link w-full">
             Back
           </Link>
-          <label className="text-sm font-semibold">
+          <label className="font-bold">
             <span className="mb-1 block">Words</span>
-            <input value={words} maxLength={40} onChange={(e) => setWords(e.target.value)} className={field} />
+            <input value={words} maxLength={40} onChange={(e) => setWords(e.target.value)} className="field" />
           </label>
-          <label className="text-sm font-semibold">
+          <label className="font-bold">
             <span className="mb-1 block">Size</span>
-            <select value={layout} onChange={(e) => setLayout(e.target.value as Layout)} className={field}>
+            <select value={layout} onChange={(e) => setLayout(e.target.value as Layout)} className="field">
               {Object.entries(LAYOUTS).map(([k, l]) => (
                 <option key={k} value={k}>{l.label}</option>
               ))}
             </select>
           </label>
-          <label className="text-sm font-semibold">
+          <label className="font-bold">
             <span className="mb-1 block">Colour</span>
-            <select value={look} onChange={(e) => setLook(e.target.value as Look)} className={field}>
+            <select value={look} onChange={(e) => setLook(e.target.value as Look)} className="field">
               {Object.entries(LOOKS).map(([k, l]) => (
                 <option key={k} value={k}>{l.label}</option>
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-2 py-2.5 text-sm font-semibold">
-            <input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} className="h-5 w-5 accent-ink" />
+          <label className="flex items-center gap-2 py-2.5 font-bold">
+            <input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} className="h-5 w-5 accent-brand-600" />
             Print the name
           </label>
           {!many && perPage > 1 && (
-            <label className="flex items-center gap-2 py-2.5 text-sm font-semibold">
-              <input type="checkbox" checked={copies} onChange={(e) => setCopies(e.target.checked)} className="h-5 w-5 accent-ink" />
+            <label className="flex items-center gap-2 py-2.5 font-bold">
+              <input type="checkbox" checked={copies} onChange={(e) => setCopies(e.target.checked)} className="h-5 w-5 accent-brand-600" />
               Fill the page
             </label>
           )}
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 bg-ink px-5 py-3 font-semibold text-white hover:bg-black"
+            className="btn"
           >
-            <Printer className="h-4 w-4" /> Print or save PDF
+            <Printer className="h-5 w-5" /> Print or save PDF
           </button>
         </div>
       </div>
@@ -108,19 +110,19 @@ export default function PrintSheet({
                 <div key={j} style={{ height: `${height}mm`, containerType: "size" }} className="break-inside-avoid border border-dashed border-gray-400 p-[2mm]">
                   <div
                     style={{ background: bg, color: fg, printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}
-                    className={`flex h-full items-center justify-center overflow-hidden text-center ${wide ? "flex-row gap-[6%] px-[5%]" : "flex-col gap-[4%] p-[5%]"}`}
+                    className={`flex h-full rounded-[4mm] items-center justify-center overflow-hidden text-center ${wide ? "flex-row gap-[6%] px-[5%]" : "flex-col gap-[4%] p-[5%]"}`}
                   >
-                    {words && (
+                    {(c.words || words) && (
                       <p
                         className="sign-type text-balance"
                         style={{ fontSize: wide ? "9cqw" : "10.5cqw", maxWidth: wide ? "42%" : undefined, textAlign: wide ? "left" : "center", lineHeight: 1.05 }}
                       >
-                        {words}
+                        {c.words || words}
                       </p>
                     )}
                     <div className="flex shrink-0 flex-col items-center" style={{ width: wide ? "min(46cqw, 80cqh)" : "min(72cqw, 62cqh)" }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/api/qrcodes/${c.id}/image?format=svg`} alt={`QR code for ${c.name}`} className="aspect-square w-full bg-white p-[3%]" />
+                      <img src={`/api/qrcodes/${c.id}/image?format=svg`} alt={`QR code for ${c.name}`} className="aspect-square w-full rounded-[6%] bg-white p-[3%]" />
                       {names && (
                         <p className="mt-[3%] line-clamp-2 font-semibold" style={{ fontSize: wide ? "2.8cqw" : "5cqw" }}>
                           {c.name}
@@ -133,7 +135,7 @@ export default function PrintSheet({
             </div>
           </div>
         ))}
-        <p className="px-4 text-center text-sm print:hidden">
+        <p className="px-4 text-center text-gray-600 print:hidden">
           In the print window, choose A4 and switch on “Background graphics”. Cut along the dashed lines.
         </p>
       </div>

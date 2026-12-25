@@ -1,56 +1,165 @@
 @import "tailwindcss";
 
-/* QRVeda's look comes from printed signs: ink on white, one sign-yellow,
-   square corners. `brand` runs from yellow tints (50-300) to ink (500+), so
-   filled buttons are ink and highlights are yellow. */
+/* QRVeda is for people who aren't technical: large rounded type, one calm
+   green, roomy cards and soft shadows. Greys carry a little green, and 400 and
+   500 are dark enough to read as text on white. */
 @theme {
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-nunito), ui-rounded, ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  --color-sign: #ffd400;
-  --color-ink: #161613;
-  --color-brand-50: #fff8d1;
-  --color-brand-100: #fff0a3;
-  --color-brand-200: #ffe45c;
-  --color-brand-300: #c9c4ae;
-  --color-brand-400: #6b6859;
-  --color-brand-500: #2b2a25;
-  --color-brand-600: #161613;
-  --color-brand-700: #000000;
-  --color-brand-800: #000000;
-  --color-brand-900: #000000;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.65rem;
 
-  --radius-lg: 4px;
-  --radius-xl: 4px;
-  --radius-2xl: 6px;
-  --radius-3xl: 6px;
+  --color-ink: #1f2d27;
+  --color-mint: #e6f3ec;
+  --color-page: #f5f8f6;
+
+  --color-brand-50: #eef7f3;
+  --color-brand-100: #d9eee5;
+  --color-brand-200: #b5ddcc;
+  --color-brand-300: #86c6ac;
+  --color-brand-400: #52a886;
+  --color-brand-500: #2f8c69;
+  --color-brand-600: #1f7556;
+  --color-brand-700: #195e46;
+  --color-brand-800: #164b39;
+  --color-brand-900: #123d2f;
+
+  --color-gray-50: #f5f8f6;
+  --color-gray-100: #ebf0ed;
+  --color-gray-200: #dde5e0;
+  --color-gray-300: #c3cfc8;
+  --color-gray-400: #66756d;
+  --color-gray-500: #56655d;
+  --color-gray-600: #46544d;
+  --color-gray-700: #36433d;
+  --color-gray-800: #29352f;
+  --color-gray-900: #1f2d27;
+
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+  --radius-3xl: 28px;
+
+  --shadow-soft: 0 1px 2px #1f2d270a, 0 6px 20px #1f2d270d;
+  --shadow-lift: 0 2px 4px #1f2d270d, 0 14px 34px #1f2d2717;
 }
 
 body {
   font-family: var(--font-sans);
+  font-size: var(--text-base);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Wide, heavy cut of Archivo, the way shop signs are set. */
-.sign-type {
-  font-stretch: 112%;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.02;
-  text-wrap: balance;
+@layer components {
+  .sign-type {
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-soft);
+  }
+  a.card,
+  button.card {
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+  a.card:hover,
+  button.card:hover {
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-2px);
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0.95rem;
+    font-size: 1.0625rem;
+    background: #fff;
+    border: 1.5px solid var(--color-gray-300);
+    border-radius: var(--radius-lg);
+  }
+  .field::placeholder {
+    color: #6f7d76;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 4px var(--color-brand-100);
+  }
+
+  .btn,
+  .btn-soft {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.6rem 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .btn {
+    background: var(--color-brand-600);
+    color: #fff;
+  }
+  .btn:hover {
+    background: var(--color-brand-700);
+  }
+  .btn-soft {
+    background: var(--color-brand-100);
+    color: var(--color-brand-800);
+  }
+  .btn-soft:hover {
+    background: var(--color-brand-200);
+  }
+  .btn:disabled,
+  .btn-soft:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    min-height: 2.5rem;
+    padding: 0.35rem 1rem;
+    font-size: 1rem;
+  }
+
+  .link {
+    font-weight: 700;
+    color: var(--color-brand-700);
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand-300);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 ::selection {
-  background: var(--color-sign);
+  background: var(--color-brand-200);
   color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-ink);
+  outline: 3px solid var(--color-brand-500);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--color-sign);
 }
 
 @media (prefers-reduced-motion: reduce) {

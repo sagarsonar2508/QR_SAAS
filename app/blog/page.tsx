@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const fmtDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", {
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -23,7 +23,7 @@ export default function BlogIndexPage() {
   return (
     <main className="max-w-6xl mx-auto px-4 py-12">
       <div className="max-w-2xl mb-10">
-        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-600 bg-brand-50 rounded-full px-3 py-1 mb-3">
+        <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 bg-brand-50 rounded-full px-3 py-1 mb-3">
           <Newspaper className="w-3.5 h-3.5" /> Blog
         </p>
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-2">

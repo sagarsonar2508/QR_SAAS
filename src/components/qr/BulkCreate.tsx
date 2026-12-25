@@ -54,13 +54,13 @@ export default function BulkCreate({ left }: { left: number }) {
   }
 
   return (
-    <div className="max-w-3xl">
-      <h1 className="sign-type text-3xl">Make many codes</h1>
+    <div className="card max-w-3xl p-5 sm:p-8">
+      <h1 className="sign-type text-3xl">Make many at once</h1>
       <p className="mt-2 text-gray-700">
         Copy two columns from your spreadsheet, a name and a link, and paste them here. You get one editable code per row.
       </p>
 
-      <label htmlFor="bulk" className="mt-6 block font-semibold">
+      <label htmlFor="bulk" className="mt-6 block font-bold">
         Names and links
       </label>
       <textarea
@@ -69,9 +69,9 @@ export default function BulkCreate({ left }: { left: number }) {
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={"Room 101, myhotel.com/rooms/101\nRoom 102, myhotel.com/rooms/102"}
-        className="mt-1 w-full border-2 border-ink bg-white p-3 font-mono text-sm"
+        className="field mt-1.5"
       />
-      <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-within:ring-2 focus-within:ring-ink">
+      <label className="link mt-3 inline-flex cursor-pointer items-center gap-2 focus-within:outline-3 focus-within:outline-brand-500">
         <UploadCloud className="h-4 w-4" /> Or open a CSV file
         <input
           type="file"
@@ -85,8 +85,8 @@ export default function BulkCreate({ left }: { left: number }) {
         />
       </label>
 
-      <label htmlFor="group" className="mt-6 block font-semibold">
-        Label for this group (optional)
+      <label htmlFor="group" className="mt-6 block font-bold">
+        Group name (optional)
       </label>
       <input
         id="group"
@@ -94,12 +94,12 @@ export default function BulkCreate({ left }: { left: number }) {
         maxLength={40}
         onChange={(e) => setLabel(e.target.value)}
         placeholder="e.g. a client, a branch or a print job"
-        className="mt-1 w-full max-w-sm border-2 border-ink bg-white px-3 py-2"
+        className="field mt-1.5 max-w-sm"
       />
 
       {bad.length > 0 && (
-        <div role="status" className="mt-6 border-2 border-red-700 bg-white p-4 text-sm">
-          <p className="font-semibold">
+        <div role="status" className="mt-6 rounded-2xl bg-red-50 p-5 text-red-900">
+          <p className="font-bold">
             {bad.length === 1 ? "1 row has" : `${bad.length} rows have`} no working link and will be left out:
           </p>
           <ul className="mt-1 list-disc pl-5">
@@ -111,32 +111,32 @@ export default function BulkCreate({ left }: { left: number }) {
       )}
 
       {rows.length > 0 && (
-        <table className="mt-6 w-full table-fixed border-2 border-ink bg-white text-left text-sm">
-          <caption className="mb-2 text-left font-semibold">
+        <table className="mt-6 w-full rounded-2xl bg-gray-50 table-fixed text-left">
+          <caption className="mb-2 text-left font-bold">
             {rows.length} {rows.length === 1 ? "code" : "codes"} ready{rows.length > 5 ? ", first 5 shown" : ""}
           </caption>
           <tbody>
             {rows.slice(0, 5).map((r, i) => (
               <tr key={i} className="not-first:border-t not-first:border-gray-200">
-                <td className="truncate px-3 py-2 font-semibold">{r.name || new URL(r.url).hostname}</td>
-                <td className="truncate px-3 py-2 text-gray-600">{r.url}</td>
+                <td className="truncate px-5 py-3 font-bold">{r.name || new URL(r.url).hostname}</td>
+                <td className="truncate px-5 py-3 text-gray-600">{r.url}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
 
-      {error && <p role="alert" className="mt-4 font-semibold text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-4 font-bold text-red-700">{error}</p>}
       {over && (
         <p className="mt-4">
-          Your plan has room for {left} more. <Link href="/billing" className="font-semibold underline underline-offset-4">See bigger plans</Link>
+          Your plan has room for {left} more. <Link href="/billing" className="link">See bigger plans</Link>
         </p>
       )}
       <button
         type="button"
         onClick={create}
         disabled={!rows.length || over || busy}
-        className="mt-6 inline-flex items-center gap-2 bg-ink px-6 py-3 font-semibold text-white hover:bg-black disabled:opacity-40"
+        className="btn mt-6 text-lg"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         {rows.length ? `Make ${rows.length} ${rows.length === 1 ? "code" : "codes"}` : "Make the codes"}

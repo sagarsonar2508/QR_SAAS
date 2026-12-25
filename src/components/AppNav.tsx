@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
+  House,
   QrCode,
   Plus,
-  UtensilsCrossed,
-  CreditCard,
+  Store,
+  Sparkles,
 } from "lucide-react";
 
 const LINKS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/qrcodes", label: "QR Codes", icon: QrCode },
-  { href: "/restaurant", label: "Restaurant", icon: UtensilsCrossed },
-  { href: "/billing", label: "Billing", icon: CreditCard },
+  { href: "/dashboard", label: "Home", icon: House },
+  { href: "/qrcodes", label: "My codes", icon: QrCode },
+  { href: "/sets", label: "Business", icon: Store },
+  { href: "/billing", label: "Plan", icon: Sparkles },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -34,30 +34,23 @@ export function SidebarNav() {
           <Link
             key={l.href}
             href={l.href}
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+            className={`flex items-center gap-3 rounded-xl px-4 py-3 font-bold transition-colors ${
               active
-                ? "bg-brand-50 text-brand-700"
+                ? "bg-brand-100 text-brand-800"
                 : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
             }`}
           >
-            <l.icon className={`w-4 h-4 ${active ? "text-brand-600" : "text-gray-400"}`} />
+            <l.icon className={`w-5 h-5 ${active ? "text-brand-600" : "text-gray-400"}`} />
             {l.label}
-            {active && (
-              <span className="ml-auto w-1.5 h-1.5 rounded-full bg-brand-500" />
-            )}
           </Link>
         );
       })}
       <div className="pt-3">
         <Link
           href="/qrcodes/new"
-          className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm ${
-            pathname === "/qrcodes/new"
-              ? "bg-brand-700 text-white"
-              : "bg-brand-600 text-white hover:bg-brand-700"
-          }`}
+          className="btn w-full"
         >
-          <Plus className="w-4 h-4" /> New QR Code
+          <Plus className="w-5 h-5" /> New code
         </Link>
       </div>
     </nav>
@@ -67,7 +60,7 @@ export function SidebarNav() {
 export function MobileNav() {
   const pathname = usePathname();
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-gray-200 grid grid-cols-5">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur shadow-[0_-4px_20px_#1f2d2712] grid grid-cols-5">
       {[...LINKS.slice(0, 2), { href: "/qrcodes/new", label: "New", icon: Plus }, ...LINKS.slice(2)].map(
         (l) => {
           const active =
@@ -79,16 +72,16 @@ export function MobileNav() {
             <Link
               key={l.href}
               href={l.href}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${
-                active ? "text-brand-600" : "text-gray-500"
+              className={`flex flex-col items-center justify-end gap-0.5 pb-2 pt-2.5 text-xs font-bold whitespace-nowrap ${
+                active ? "text-brand-700" : "text-gray-500"
               }`}
             >
               {isNew ? (
-                <span className="bg-brand-600 text-white rounded-full p-1.5 -mt-4 shadow-lg shadow-brand-500/30 ring-4 ring-gray-50">
-                  <l.icon className="w-4 h-4" />
+                <span className="bg-brand-600 text-white rounded-full p-2.5 -mt-7 shadow-soft ring-4 ring-page">
+                  <l.icon className="w-6 h-6" />
                 </span>
               ) : (
-                <l.icon className="w-5 h-5" />
+                <l.icon className="w-6 h-6" />
               )}
               {l.label}
             </Link>

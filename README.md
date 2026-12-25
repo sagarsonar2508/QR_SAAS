@@ -27,9 +27,9 @@ There is a seeded test account from the verification run: `test@example.com` / `
 - QR images are generated locally as PNG (128–4096px) or SVG at `app/api/qrcodes/[id]/image`.
 - PDF/image uploads land on local disk (`uploads/`), served via `/files/[name]` — swap the storage layer for GCS in production without changing URLs.
 
-## Restaurant Suite
+## Business sets
 
-`/restaurant/new` asks four questions (name, menu PDF/URL, table count, feedback/review extras) and generates the whole set: per-table menu QRs, a feedback QR, a Google-review QR, grouped under one suite with per-table scan analytics and an average rating. `/print/{suiteId}` renders an A4 sticker sheet — use the browser's Print → Save as PDF.
+`/sets/new` asks four questions (name, menu PDF/URL, table count, feedback/review extras) and generates the whole set: per-table menu QRs, a feedback QR, a Google-review QR, grouped under one suite with per-table scan analytics and an average rating. `/print/{suiteId}` renders an A4 sticker sheet — use the browser's Print → Save as PDF.
 
 The feedback QR redirects to a hosted star-rating page (`/f/{code}`). Feedback is stored privately; **every** respondent then sees the Google-review link (no rating-based gating — that would violate Google's review policy).
 

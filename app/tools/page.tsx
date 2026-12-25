@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { TOOLS } from "@/lib/marketing/tools-content";
-import { SitePage } from "@/components/site/parts";
+import { typeLook } from "@/components/site/looks";
+import { LinkCards, SitePage } from "@/components/site/parts";
 
 export const metadata: Metadata = {
   title: "Free QR code makers, no account needed",
@@ -13,19 +13,12 @@ export const metadata: Metadata = {
 export default function ToolsPage() {
   return (
     <SitePage>
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:py-16">
-        <h1 className="sign-type text-4xl sm:text-5xl">Free QR code makers</h1>
-        <p className="mt-4 max-w-xl text-lg">No account, no watermark, no expiry. Pick what the code should open.</p>
-        <ul className="mt-8 border-t-2 border-ink">
-          {TOOLS.map((t) => (
-            <li key={t.slug} className="border-b border-[#d9d6c8]">
-              <Link href={`/tools/${t.slug}`} className="block py-4 hover:bg-sign">
-                <span className="block text-xl font-bold">{t.name}</span>
-                <span className="text-[#44423a]">{t.intro}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:py-16">
+        <h1 className="sign-type text-3xl sm:text-5xl">Free QR code makers</h1>
+        <p className="mb-8 mt-3 max-w-xl text-lg text-gray-600">No account, no watermark, no expiry. Pick what the code should open.</p>
+        <LinkCards
+          items={TOOLS.map((t) => ({ href: `/tools/${t.slug}`, title: t.name, text: t.intro, ...typeLook(t.maker) }))}
+        />
       </div>
     </SitePage>
   );

@@ -6,7 +6,7 @@ import { DOCS, DOC_GROUPS } from "@/lib/marketing/docs-content";
 export const metadata: Metadata = {
   title: "Documentation",
   description:
-    "Everything about QRVeda — creating dynamic QR codes, all QR types, smart redirects, scan analytics, the Restaurant Suite, plans and more.",
+    "Everything about QRVeda — creating dynamic QR codes, all QR types, smart redirects, scan analytics, setting up a whole business, plans and more.",
   alternates: { canonical: "/docs" },
 };
 
@@ -14,7 +14,7 @@ export default function DocsIndexPage() {
   return (
     <main className="max-w-6xl mx-auto px-4 py-12">
       <div className="max-w-2xl mb-10">
-        <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-600 bg-brand-50 rounded-full px-3 py-1 mb-3">
+        <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 bg-brand-50 rounded-full px-3 py-1 mb-3">
           <BookOpen className="w-3.5 h-3.5" /> Documentation
         </p>
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-2">
@@ -32,7 +32,7 @@ export default function DocsIndexPage() {
           if (!pages.length) return null;
           return (
             <section key={group}>
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-3">
+              <h2 className="text-sm font-semibold text-gray-400 mb-3">
                 {group}
               </h2>
               <div className="grid sm:grid-cols-2 gap-4">
@@ -40,7 +40,7 @@ export default function DocsIndexPage() {
                   <Link
                     key={d.slug}
                     href={`/docs/${d.slug}`}
-                    className="group bg-white rounded-2xl border border-gray-200 p-5 hover:border-brand-300 transition-all"
+                    className="group card p-5 hover:border-brand-300 transition-all"
                   >
                     <p className="font-semibold text-gray-900 flex items-center justify-between gap-2">
                       {d.title}
